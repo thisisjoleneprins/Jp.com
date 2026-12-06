@@ -1,0 +1,67 @@
+{
+  "id": "the-tap",
+  "slug": "the-tap",
+  "status": "published",
+  "order": 34,
+  "collection": "beyond-two-worlds",
+  "title": "The Tap",
+  "subtitle": "…that Followed Me Home",
+  "excerpt": "Before I learned to write my name, I learned what that little tap beside the toilet was for. It hung naturally on the wall in my grandmother’s house in the Netherlands, a small, shining reminder of another world.",
+  "author": "jolene-prins",
+  "mainImage": "story-the-tap-main",
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Before I learned to write my name, I learned what that little tap beside the toilet was for. It hung naturally on the wall in my grandmother’s house in the Netherlands, a small, shining reminder of another world. She never talked about it much. It was simply there, like the clock in the hallway or the tulips on the windowsill. It was part of the house, part of her."
+    },
+    {
+      "type": "paragraph",
+      "text": "My grandmother had come to the Netherlands from Indonesia in 1947. She arrived by ship with three children, one of them my father, still a baby, and a household of people: the ayah, the maid, the cook. The new country was cold, grey, and maybe polite. People said things like “nice weather today” while it was clearly raining. They ate dinner at six. They wrapped sandwiches in paper. But the one thing she never gave up was her long hours of cooking, her spice tins and the tap in the washroom."
+    },
+    {
+      "type": "paragraph",
+      "text": "At first, I didn’t question it. I just knew that at my grandmother’s house, things were done differently. It wasn’t until I was old enough to ask, “Why is there a little tap next to the toilet?” that she smiled and said, “Because it’s clean.” That was her entire explanation. Simple, confident, no further discussion required."
+    },
+    {
+      "type": "paragraph",
+      "text": "Years later, I learned how much truth sat inside that one short answer."
+    },
+    {
+      "type": "figure",
+      "layout": "pair",
+      "images": [
+        "story-the-tap-inline-1",
+        "story-the-tap-inline-2"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "When I moved to India, I learned that this small tap —  sometimes a spray, sometimes a pipe, sometimes just a metal faucet with a bucket underneath — is standard. It’s practical, hygienic, and frankly more logical than the alternative. It’s also one of the quietest examples of how cultures define cleanliness. For most Indians, the idea of using only dry paper feels incomplete. Water has always been part of the ritual of feeling clean, not just physically, but emotionally too."
+    },
+    {
+      "type": "paragraph",
+      "text": "I felt at home the moment I saw it. There it was, hanging on the wall of my first house, that stainless steel, unassuming, and exactly right. I taught my children how to use it and  even though they live in The Netherlands again, they still prefer it today. Some habits survive migration."
+    },
+    {
+      "type": "paragraph",
+      "text": "When I moved back to the Netherlands, I decided to bring one with me. Not a piece of nostalgia — a necessity. Finding someone to install it was harder than I expected. Most plumbers looked confused, some curious, one simply said, “You mean... a small shower for your toilet?” I nodded. “Yes. Exactly that.” It took me a few weeks and one patient tradesman, but eventually it was fitted. The first time I turned it on, I felt absurdly happy. A small sound of running water, a small feeling of being home again."
+    },
+    {
+      "type": "paragraph",
+      "text": "So, when Covid came and Europe was running out of toilet paper and people were queuing at supermarkets like it was the end of civilisation, we were fine. No panic, no hoarding, no desperate searches for extra rolls. Because we had already had the ultimate backup plan: water. The same humble tap that had followed my family across continents turned out to be pandemic-proof."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now, every time I walk into my Dutch bathroom and see that little tap shining next to the toilet, I think of my grandmother. Of her quiet resilience, her practical wisdom, her refusal to give up something that made sense. She never called it culture. She just called it clean."
+    },
+    {
+      "type": "paragraph",
+      "text": "Somewhere between my grandmother, India and the Netherlands, between history, immigration and plumbing, the tap became a thread, one that connects three generations of women who’ve lived in different worlds but kept the same small ritual."
+    }
+  ],
+  "source": {
+    "path": "Website pages/Website pages/04. Blog Article/Blogs Beyond Two Worlds/Blogs BWS/15. The Tap/The tab that followed me home.pages",
+    "language": "en",
+    "sourceTitle": "The Tap"
+  }
+}

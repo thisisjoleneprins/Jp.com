@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Picture from '../../components/Picture.astro';
+import Blocks from '../../components/Blocks.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import { getStories, getAuthor, getCollectionLabel, getAsset } from '../../lib/content';
+import type { Story } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return getStories().map((story) => ({ params: { slug: story.slug }, props: { story } }));
+}
+const { story } = Astro.props as { story: Story };
+const author = getAuthor();
+const more = getStories().filter((s) => s.id !== story.id).slice(0, 2);
+const main = getAsset(story.mainImage);
+// Short titles overlap the portrait (article export); long titles sit beside it so they stay readable.
+const longTitle = story.title.length > 16;
+// Longest word decides the minimum size on narrow screens so words never split (Playfair Bold ≈ 0.62em per character).
+const longestWord = Math.max(...story.title.split(/\s+/).map((w) => w.length));
+const portrait = story.portraitImage ? getAsset(story.portraitImage) : undefined;
+---
+<BaseLayout title={story.title} description={story.excerpt} image={story.mainImage}>
+  <article class="article">
+    <header class:list={['wrap', 'article__head', { 'article__head--portrait': story.portraitImage, 'article__head--long': longTitle }]}>
+      {story.portraitImage && (
+        <figure class="article__portrait"><Picture id={story.portraitImage} loading="eager" fetchpriority="high" sizes="(min-width: 48rem) 41vw, 100vw" />{portrait?.credit && <figcaption class="body-s">Image: {portrait.credit}</figcaption>}</figure>
+      )}
+      <div class="article__titles">
+        <h1 class="display-1 article__title" style={`--longest:${longestWord}`}>{story.title}</h1>
+        {story.subtitle && <p class="headline-4 article__subtitle">{story.subtitle}</p>}
+        <p class="article__meta label">
+          <a href={`/blog?collection=${story.collection}`}>{getCollectionLabel(story.collection)}</a>
+          {story.publishedAt && <time datetime={story.publishedAt}>{new Date(story.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>}
+        </p>
+      </div>
+    </header>
+
+    {!story.portraitImage && (
+      <figure class="article__banner">
+        <Picture id={story.mainImage} loading="eager" fetchpriority="high" sizes="100vw" />
+        {main.credit && <figcaption class="body-s wrap">Image: {main.credit}</figcaption>}
+      </figure>
+    )}
+
+    <div class="wrap article__body">
+      <Blocks blocks={story.body} />
+    </div>
+
+    <aside class="author" aria-labelledby="author-name">
+      <div class="wrap author__inner">
+        {author.image && <div class="author__img"><Picture id={author.image} sizes="10rem" alt="" /></div>}
+        <div>
+          <h2 id="author-name" class="headline-4">{author.name}</h2>
+          <p class="body-s author__label">{author.label}</p>
+          <div class="author__bio">{author.bio.map((p) => <p>{p}</p>)}</div>
+        </div>
+      </div>
+    </aside>
+  </article>
+
+  {more.length > 0 && (
+    <section class="wrap section more" aria-labelledby="more-title">
+      <h2 id="more-title" class="display-1 more__title">More stories</h2>
+      <div class="more__grid">
+        {more.map((s, i) => <StoryCard story={s} index={i} />)}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .article__head { padding-top: clamp(2.5rem, 6vw, 5rem); }
+  .article__head--portrait { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 41%) minmax(0, 1fr); align-items: center; padding-top: 0; }
+  .article__head--portrait .article__portrait { grid-column: 2; grid-row: 1; }
+  .article__head--portrait .article__titles { grid-column: 1 / 3; grid-row: 1; position: relative; z-index: 1; align-self: center; }
+  .article__portrait :global(img) { width: 100%; aspect-ratio: 591 / 700; object-fit: cover; }
+  .article__title { max-width: max(9ch, calc(var(--longest) * 0.66em)); --fs: clamp(2.4rem, 0.9rem + 7.6vw, 8.75rem); }
+  .article__title { font-size: min(var(--fs), calc((100vw - 2 * var(--gutter)) / (var(--longest) * 0.62))) !important; }
+  .article__head.article__head--long .article__title { max-width: max(14ch, calc(var(--longest) * 0.66em)); --fs: clamp(2.2rem, 1rem + 4.6vw, 5.5rem); }
+  @media (min-width: 48rem) {
+    .article__head--portrait.article__head--long { grid-template-columns: minmax(0, 1fr) minmax(0, 36%); gap: clamp(1.5rem, 4vw, 4rem); padding-top: clamp(2rem, 4vw, 3.5rem); }
+    .article__head--portrait.article__head--long .article__titles { grid-column: 1; }
+    .article__head--portrait.article__head--long .article__portrait { grid-column: 2; }
+  }
+  .article__portrait figcaption { margin-top: .5rem; color: var(--grey); }
+  .article__head--portrait .article__title { max-width: max(6ch, calc(var(--longest) * 0.66em)); }
+  .article__subtitle { margin-top: 1rem; max-width: 30rem; }
+  .article__meta { display: flex; gap: 1.5rem; margin-top: 1.5rem; font-size: .75rem; }
+  .article__meta a { text-decoration: underline; text-underline-offset: .3em; }
+  .article__banner { margin-top: clamp(2rem, 4vw, 3rem); }
+  .article__banner :global(img) { width: 100%; max-height: 36rem; object-fit: cover; }
+  .article__banner figcaption { margin-top: .5rem; color: var(--grey); }
+  .article__body { padding-block: clamp(3rem, 6vw, 5rem); }
+  .article__body :global(.block-figure) { margin-inline: calc(-1 * var(--gutter)); }
+  .author { background: var(--sand); padding-block: clamp(3rem, 5vw, 4.5rem); }
+  .author__inner { display: grid; grid-template-columns: 10rem minmax(0, 44.5rem); gap: 2.75rem; justify-content: center; }
+  .author__img :global(img) { width: 10rem; height: 10rem; border-radius: 50%; object-fit: cover; }
+  .author__label { color: var(--grey); margin-top: .25rem; }
+  .author__bio { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .more__title { text-align: center; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .more__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem .75rem; }
+  @media (max-width: 47.99rem) {
+    .article__head--portrait { grid-template-columns: 1fr; padding-top: 1.5rem; }
+    .article__head--portrait .article__portrait, .article__head--portrait .article__titles { grid-column: 1; }
+    .article__head--portrait .article__titles { grid-row: 2; margin-top: 1.5rem; }
+    .author__inner { grid-template-columns: 1fr; gap: 1.5rem; }
+    .more__grid { grid-template-columns: 1fr; }
+  }
+</style>

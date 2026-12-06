@@ -1,0 +1,84 @@
+{
+  "id": "a-simple-habit-from-amsterdam",
+  "slug": "a-simple-habit-from-amsterdam",
+  "status": "published",
+  "order": 36,
+  "collection": "beyond-two-worlds",
+  "title": "How a Simple Habit from Amsterdam Found Its Way to Delhi and Why It Matters",
+  "excerpt": "As the end of a year approaches, I always look back at the good things and have come to realise, that despite all the climate issues in the world, waste segregation has become 2nd nature to me.",
+  "author": "jolene-prins",
+  "mainImage": "story-a-simple-habit-from-amsterdam-main",
+  "cardImage": "story-a-simple-habit-from-amsterdam-card",
+  "portraitImage": "story-a-simple-habit-from-amsterdam-portrait",
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "As the end of a year approaches, I always look back at the good things and have come to realise, that despite all the climate issues in the world, waste segregation has become 2nd nature to me. It’s one of those habits so ingrained that I hardly give it a second thought. It’s just part of daily life. And I’n not sure about you individually, but Amsterdam has also made significant strides in waste disposal, having installed underground containers for glass, paper, food, and general rubbish. Gone are the days of overflowing garbage bags cluttering the streets, waiting for weekly pickups. Now, the process is simple: sort your waste at home, then drop it into the right container when convenient. Clean streets, less hassle—it’s a win for everyone."
+    },
+    {
+      "type": "heading",
+      "text": "Carrying the Habit to Delhi"
+    },
+    {
+      "type": "paragraph",
+      "text": "When I moved to Delhi, my waste-sorting routine came with me. Separating glass, paper, food scraps, and general rubbish still felt like second nature. But I quickly discovered that the local garbage collectors didn’t share my enthusiasm—they’d toss all my neatly sorted waste into one heap."
+    },
+    {
+      "type": "paragraph",
+      "text": "It took time, patience, and a lot of explaining, but eventually, I convinced the collector that keeping materials separate made his job easier and opened doors to direct recycling. It was a small victory, but one that highlighted a much bigger issue: the way we view and value waste management."
+    },
+    {
+      "type": "figure",
+      "layout": "pair",
+      "images": [
+        "story-a-simple-habit-from-amsterdam-inline-1",
+        "story-a-simple-habit-from-amsterdam-inline-2"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "The Life of a Waste Collector"
+    },
+    {
+      "type": "paragraph",
+      "text": "Being a waste collector is a tough job. It involves early mornings, carrying heavy bags of waste, and cleaning up after people who don’t dispose of their rubbish properly (like those in Amsterdam who leave garbage on the ground when bins are full)."
+    },
+    {
+      "type": "paragraph",
+      "text": "In the past, waste collectors in India were part of the “untouchable” caste, a group that was considered the lowest in the traditional caste system. Although the caste system no longer officially exists, these workers still face discrimination today. They often continue to be treated as outcasts, even though their work is essential for society."
+    },
+    {
+      "type": "paragraph",
+      "text": "The least we can do is make their work easier. Simple actions, like sorting waste at home, can help reduce the hard task of sorting through piles of rubbish at landfills."
+    },
+    {
+      "type": "heading",
+      "text": "For the sake of the cows!"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sorting waste isn’t just about recycling; it’s about protecting lives—human and animal. In Delhi, I encouraged my team to separate food waste for the sake of the cows roaming the streets. These animals often eat garbage mixed with plastic, leading to severe health issues. Segregating food waste may seem small, but it can save lives."
+    },
+    {
+      "type": "paragraph",
+      "text": "Initially, my team resisted. “Why bother? The collector will handle it,” they argued. But slowly, they came around. Together, we adopted waste segregation at the office. Over time, this small act became a point of pride, proving that change is possible when people work together."
+    },
+    {
+      "type": "heading",
+      "text": "A Vision for Cleaner Communities"
+    },
+    {
+      "type": "paragraph",
+      "text": "Our goal is to spread this habit throughout the neighbourhood and into the communities of our team members. We’re already brainstorming ideas for a campaign to make waste segregation the norm."
+    },
+    {
+      "type": "paragraph",
+      "text": "It’s a long road ahead—just like in the Netherlands, where it took decades to instil simple habits like not throwing rubbish out of car windows. But every small step counts. With consistency and effort, we can create a cleaner, healthier world—starting one bin at a time."
+    }
+  ],
+  "source": {
+    "path": "Website pages/Website pages/04. Blog Article/Blogs Beyond Two Worlds/Blogs BTS/13. How a simple habit from Amsterdam found its way/Blog/ENG_How a Simple Habit from Amsterdam Found Its Way to Delhi and Why It Matters.pages",
+    "language": "en",
+    "sourceTitle": "How a Simple Habit from Amsterdam Found Its Way to Delhi and Why It Matters"
+  }
+}

@@ -1,0 +1,60 @@
+---
+import Picture from './Picture.astro';
+import { getAsset } from '../lib/content';
+import type { Block } from '../lib/schema';
+interface Props { blocks: Block[]; variant?: 'article' | 'tile' }
+const { blocks, variant = 'article' } = Astro.props;
+// Group consecutive text blocks so figures can break out of the reading column.
+type Group = { kind: 'text'; blocks: Block[] } | { kind: 'figure'; block: Extract<Block, { type: 'figure' }> };
+const groups: Group[] = [];
+for (const b of blocks) {
+  if (b.type === 'figure') groups.push({ kind: 'figure', block: b });
+  else if (groups.at(-1)?.kind === 'text') (groups.at(-1) as { blocks: Block[] }).blocks.push(b);
+  else groups.push({ kind: 'text', blocks: [b] });
+}
+---
+{groups.map((g) =>
+  g.kind === 'text' ? (
+    <div class:list={['prose', { 'text-col': variant === 'article' }]}>
+      {g.blocks.map((b) =>
+        b.type === 'heading' ? <h2 class="headline-1 block-heading">{b.text}</h2>
+        : b.type === 'list' ? <ul class="block-list body-l">{b.items.map((i) => <li>{i}</li>)}</ul>
+        : b.type === 'quote' ? <blockquote class="block-quote headline-1"><p>{b.text}</p></blockquote>
+        : b.type === 'notes' ? <aside class="block-notes body-s" aria-label="Notes"><ol>{b.items.map((i) => <li>{i}</li>)}</ol></aside>
+        : b.type === 'paragraph' ? <p>{b.text}</p> : null
+      )}
+    </div>
+  ) : (
+    <figure class:list={['block-figure', `block-figure--${g.block.layout}`]}>
+      <div class="block-figure__images">
+        {g.block.images.map((id, i) => (
+          <Picture id={id} sizes={g.block.layout === 'pair' ? (i === 0 ? '(min-width: 48rem) 66vw, 100vw' : '(min-width: 48rem) 34vw, 100vw') : '100vw'} />
+        ))}
+      </div>
+      {g.block.images.some((id) => getAsset(id).credit) && (
+        <figcaption class="body-s block-figure__credit text-col">
+          Images: {g.block.images.map((id) => getAsset(id).credit).filter(Boolean).join(' · ')}
+        </figcaption>
+      )}
+    </figure>
+  )
+)}
+
+<style>
+  .block-heading { margin-top: 3.5rem !important; margin-bottom: 1rem; }
+  .block-list { padding-left: 1.25rem; display: grid; gap: .5rem; }
+  .block-quote { margin: 3rem 0 !important; padding-left: 1.5rem; border-left: 2px solid var(--black); }
+  .prose .block-quote p { font: inherit; }
+  .block-notes { margin-top: 3.5rem !important; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--grey); }
+  .block-notes ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+  .block-figure { margin-block: clamp(3rem, 5vw, 4rem); }
+  .block-figure__images { display: grid; gap: .75rem; }
+  .block-figure--pair .block-figure__images { grid-template-columns: 2fr 1fr; }
+  .block-figure__images :global(img) { width: 100%; height: clamp(16rem, 38vw, 34rem); object-fit: cover; }
+  .block-figure--single .block-figure__images { max-width: calc(var(--text-col) + 12rem); margin-inline: auto; }
+  .block-figure__credit { margin-top: .75rem; color: var(--grey); padding-inline: var(--gutter); box-sizing: content-box; }
+  @media (max-width: 47.99rem) {
+    .block-figure--pair .block-figure__images { grid-template-columns: 1fr; }
+    .block-figure__images :global(img) { height: auto; aspect-ratio: 3 / 2; }
+  }
+</style>

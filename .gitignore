@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+_work/
+.DS_Store
+.env*
+!.env.example
+staging/
+.vercel

@@ -1,0 +1,29 @@
+{
+  "id": "contact",
+  "title": "Get in Touch",
+  "metaDescription": "Whether you're at a turning point yourself, your team or organisation is facing change, or you simply enjoyed one of the stories, feel free to reach out.",
+  "intro": [
+    "Whether you're at a turning point yourself, your team or organisation is facing change, or you simply enjoyed one of the stories, feel free to reach out.",
+    "This space was built on connection, and that still matters most."
+  ],
+  "options": [
+    {
+      "id": "coaching",
+      "title": "Coaching",
+      "text": "Feeling stuck, or sensing it's time for something new? Every coaching journey starts with a free 30-minute intake, online or in person.",
+      "email": "coaching@joleneprins.com"
+    },
+    {
+      "id": "organisations",
+      "title": "Organisations and teams",
+      "text": "Going through a reorganisation, a new direction or working across cultures? Let's start with a conversation about where your team is now and where it needs to go.",
+      "email": "info@joleneprins.com"
+    },
+    {
+      "id": "everything-else",
+      "title": "Everything else",
+      "text": "Questions, reflections on the blog or curious about what working together could look like? You're welcome to get in touch.",
+      "email": "info@joleneprins.com"
+    }
+  ]
+}

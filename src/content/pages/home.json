@@ -1,0 +1,40 @@
+{
+  "id": "home",
+  "title": "Jolene Prins",
+  "metaDescription": "We spend years learning how the world works, but rarely how we look at it. Yet the lens we look through shapes how we work, lead, love and react. Once you see it, you can change it, and the people and dynamics around you change with you.",
+  "hero": {
+    "headline": "Change the Lens, Change the Story",
+    "intro": "We spend years learning how the world works, but rarely how we look at it. Yet the lens we look through shapes how we work, lead, love and react. Once you see it, you can change it, and the people and dynamics around you change with you.",
+    "readMore": {
+      "label": "Read more",
+      "lessLabel": "Read less",
+      "paragraphs": [
+        "I'm Jolene Prins, a coach based in Amsterdam. I work with people at a turning point in their career or life, with artists and creatives whose doubts stand in the way of their work, and with organisations whose teams keep running into the same patterns. My approach is systemic: I look at the person and at the bigger picture they are part of. And I keep the talking to a minimum. Telling the same story over and over often keeps you stuck in it. Instead, we work on breaking through the pattern itself.",
+        "Nothing showed me my own lens more clearly than moving to India. Things I had always taken as normal turned out to be simply Dutch. I started writing about what I saw, and slowly about what it said about me. That's how this blog began, and it still does the same thing: holding my own lens up to the light, so you can start looking at yours.",
+        "In Beyond Two Worlds I write about life between two cultures. In Beyond the Work I write about turning points, in careers, in teams and in life.",
+        "I work in English and Dutch, in person in Amsterdam and online for individuals."
+      ]
+    },
+    "cta": {
+      "label": "Discover my coaching",
+      "href": "/coaching"
+    },
+    "poster": "home-hero-poster",
+    "video": "home-hero-windmill-framed",
+    "videoPoster": "home-hero-windmill-framed-poster",
+    "overlay": "home-hero-gateway"
+  },
+  "transition": {
+    "text": "Written through my lens. Read through yours."
+  },
+  "storiesPreview": {
+    "limit": 4
+  },
+  "quote": {
+    "text": "Yes, you can pair a saree with wooden shoes. What looks like a contradiction is often just two truths that haven't met yet.",
+    "image": "home-quote"
+  },
+  "gallery": {
+    "title": "What You See Depends on Where You Stand."
+  }
+}

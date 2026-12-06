@@ -1,0 +1,35 @@
+---
+import Logo from './Logo.astro';
+import { getSettings } from '../lib/content';
+const { nav, footer, brand } = getSettings();
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <ul class="site-footer__nav">
+        {nav.map((item) => <li><a class="label" href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <p class="display-1 site-footer__headline">{footer.headline}</p>
+    <div class="site-footer__newsletter">
+      <h2 class="headline-4">{footer.newsletterHeading}</h2>
+      {/* Newsletter form is intentionally not rendered until milestone 5A can complete a real subscription. */}
+    </div>
+    <div class="site-footer__brand"><a href={brand.homeHref} aria-label={`${brand.name}, home`}><Logo inverted /></a></div>
+    <div class="site-footer__bottom body-s">
+      <p>© {year} {footer.copyrightName}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--black); color: var(--white); padding-block: clamp(3rem, 5vw, 4.5rem) 2rem; }
+  .site-footer a { text-decoration: none; }
+  .site-footer__nav { display: flex; flex-wrap: wrap; gap: .75rem 2.75rem; list-style: none; padding: 0; margin: 0 0 clamp(1.5rem, 3vw, 2.5rem); }
+  .site-footer__nav a:hover, .site-footer__nav a:focus-visible { text-decoration: underline; text-underline-offset: .35em; }
+  .site-footer__headline { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .site-footer__newsletter { max-width: 32rem; }
+  .site-footer__brand { display: flex; justify-content: flex-end; margin-top: clamp(2.5rem, 5vw, 4rem); padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,.3); }
+  .site-footer__bottom { display: flex; justify-content: flex-end; padding-top: 1.25rem; color: rgba(255,255,255,.6); }
+</style>

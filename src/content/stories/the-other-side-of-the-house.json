@@ -1,0 +1,55 @@
+{
+  "id": "the-other-side-of-the-house",
+  "slug": "the-other-side-of-the-house",
+  "status": "published",
+  "order": 13,
+  "collection": "beyond-two-worlds",
+  "title": "The other side of the house",
+  "excerpt": "When I lived in India, I didn’t frequent the area of the house where my household staff have their quarters. For the wealthy who employ domestic help, household workers are often viewed as no more than servants: important when their services are required and irrelevant in all other moments.",
+  "author": "jolene-prins",
+  "mainImage": "story-the-other-side-of-the-house-main",
+  "portraitImage": "story-the-other-side-of-the-house-portrait",
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "When I lived in India, I didn’t frequent the area of the house where my household staff have their quarters. For the wealthy who employ domestic help, household workers are often viewed as no more than servants: important when their services are required and irrelevant in all other moments."
+    },
+    {
+      "type": "heading",
+      "text": "‘The servants might read too much into such a gesture’"
+    },
+    {
+      "type": "paragraph",
+      "text": "By Indian standards, my staff had a good salary, including paid days off. That sounds pretty normal to us, for them it’s a first-class luxury. I also had their quarters refurbished: a proper bed with a good mattress, freshly plastered walls painted in attractive colours, curtains for the windows and a communal kitchen. My local friends questioned my actions. The servants might read too much into such a gesture, they thought. Give them an inch and before you know it, they’ll go a mile, contradicting you and making demands. According to my friends, making improvements is simply not necessary: domestic staff are not used to that anyway, so why bother? It only drives up costs."
+    },
+    {
+      "type": "figure",
+      "layout": "pair",
+      "images": [
+        "story-the-other-side-of-the-house-inline-1",
+        "story-the-other-side-of-the-house-inline-2"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "‘The sewage system in the distance is dispersing its odour spitefully’"
+    },
+    {
+      "type": "paragraph",
+      "text": "When it’s an extreme hot summer day, I tell my staff to take the day off due to the inhumanly heat. No air conditioning can cope with these temperatures, and the ceiling fans are howling away to no avail. The heat here wraps around you like a snake around its prey. You can even feel it as you breathe in, as if the oxygen were mixed with cornstarch. On days like this, it smells as if the sewage system in the distance is dispersing its odour spitefully."
+    },
+    {
+      "type": "paragraph",
+      "text": "Even when it is not hot, a servants’ room smells peculiar. You can smell the spices from yesterday’s lunch or diner there. Hanging from the washing line are their wet clothes washed with local water and old soap. And the pungent smell of cheap sandalwood lingers in your nose. It reminds me of the musty smell of clothes left in a bag for too long."
+    },
+    {
+      "type": "paragraph",
+      "text": "I always found myself in two worlds trying to help: my own and theirs. I couldn’t bear the thought that they do not have it as good as I do. When I asked them if they also want air conditioning in their quarters, the maid, the driver and the gardener smiled and shook their heads no. Or, if I’m honest, they shook it in a way that it could either mean yes or no, but I understood immediately (experience?) that they meant “no”. Air conditioning in the house like that only makes the sun your enemy. The cold air that it blows inside makes the hot air unbearable outside. They are always so practical in these matters. And often wiser than I am. Since then, I’m using the airco a lot less. I don’t live there anymore, but I’m many times in Delhi, also in the summer. Besides the fact that I’m feeling less guilty during the hot summer towards domestic staff, it indeed helps to bear the 49℃ temperatures in May and June!"
+    }
+  ],
+  "source": {
+    "path": "Website pages/Website pages/04. Blog Article/Blogs Beyond Two Worlds/Blogs BTS/02. The other side of the house/Blog/ENG-The other side of the house .pages",
+    "language": "en",
+    "sourceTitle": "The other side of the house"
+  }
+}

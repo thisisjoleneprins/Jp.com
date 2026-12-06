@@ -1,0 +1,33 @@
+{
+  "name": "joleneprins-com",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node --env-file-if-exists=.env scripts/db/pull.mjs --if-configured && astro build",
+    "preview": "astro preview",
+    "check": "astro check && node scripts/check-content.mjs",
+    "assets": "python3 scripts/prepare_assets.py",
+    "import": "python3 scripts/import_story.py",
+    "promote": "python3 scripts/promote_story.py",
+    "gateway": "python3 scripts/derive_gateway.py",
+    "db:migrate": "node --env-file-if-exists=.env scripts/db/migrate.mjs",
+    "db:push": "node --env-file-if-exists=.env scripts/db/push.mjs",
+    "db:pull": "node --env-file-if-exists=.env scripts/db/pull.mjs",
+    "db:test": "node scripts/db/roundtrip-test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/playfair-display": "^5.3.0",
+    "astro": "^7.4.14",
+    "@neondatabase/serverless": "^1.2.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3",
+    "@electric-sql/pglite": "^0.6.1"
+  }
+}

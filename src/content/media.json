@@ -1,0 +1,84 @@
+[
+  {
+    "id": "enterprise-world-2025-05",
+    "status": "published",
+    "kind": "article",
+    "outlet": "The Enterprise World",
+    "title": "Jolene Prins: Building Businesses That Value People and Purpose",
+    "date": "2025-05-07",
+    "url": "https://theenterpriseworld.com/jolene-prins-they-visualize-value/",
+    "image": "media-enterprise-world-cover",
+    "imageIsIssueCover": true,
+    "issue": {
+      "title": "The Most Influential Women Leaders To Watch In 2025",
+      "edition": "May 2025",
+      "url": "https://theenterpriseworld.com/influential-women-leaders-jolene/"
+    }
+  },
+  {
+    "id": "cio-views-2025-08",
+    "status": "published",
+    "kind": "article",
+    "outlet": "CIO Views",
+    "title": "Jolene Prins and THEY Visualize Value Beyond Words",
+    "date": "2025-08-01",
+    "url": "https://cioviews.com/jolene-prins-and-they-visualize-value-beyond-words/",
+    "image": "media-cio-views-cover",
+    "imageIsIssueCover": true,
+    "issue": {
+      "title": "Top 10 Most Empowering Women in Business, 2025",
+      "edition": "August 2025",
+      "url": "https://cioviews.com/top-10-most-empowering-women-in-business-2025-aug-01/"
+    }
+  },
+  {
+    "id": "business-leaders-review-2025-07",
+    "status": "published",
+    "kind": "article",
+    "outlet": "Business Leaders Review",
+    "title": "THEY VISUALIZE VALUE: Bridging Cultures, Stories, and Impact",
+    "date": "2025-07-03",
+    "url": "https://businessleadersreview.com/they-visualize-value-bridging-cultures-storiesand-impact/",
+    "image": "media-business-leaders-review",
+    "imageIsIssueCover": false
+  },
+  {
+    "id": "businesspress-2025-04",
+    "status": "published",
+    "kind": "list",
+    "outlet": "Businesspress.online",
+    "title": "Top 10 Entrepreneurs Who Will Shape the Future in 2025",
+    "listing": "No. 4 · Jolene P. | Crafting Expert Intercultural Communication Strategies For Visionary Leaders",
+    "date": "2025-04-01",
+    "url": "https://businesspress.online/meet-top-10-entrepreneurs/",
+    "imageIsIssueCover": false
+  },
+  {
+    "id": "all-around-worlds-top-50",
+    "status": "published",
+    "kind": "list",
+    "outlet": "All Around Worlds",
+    "title": "World's Top 50 Leaders to follow in 2025",
+    "listing": "Profile: Jolene Prins",
+    "url": "https://www.allaroundworlds.com/top-list/worlds-top-50-leaders/jolene-prins/",
+    "imageIsIssueCover": false
+  },
+  {
+    "id": "alfrik-2025",
+    "status": "draft",
+    "kind": "interview",
+    "outlet": "Alfrik",
+    "title": "Jolene Prins Shares Insights From Her Cross-Cultural Leadership Journey",
+    "url": "https://www.alfrik.com/blog/jolene-prins-shares-insights-from-her-cross-cultural-leadership-journey",
+    "imageIsIssueCover": false
+  },
+  {
+    "id": "india-insight-festival",
+    "status": "draft",
+    "kind": "article",
+    "outlet": "India Insight Festival",
+    "title": "Jolene Prins: Crossing borders, one story at the time",
+    "url": "https://indiainsightfestival.nl/sessies/jolene-prins-crossing-borders-one-story-at-the-time/",
+    "imageIsIssueCover": false
+  }
+]

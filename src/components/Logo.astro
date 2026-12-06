@@ -1,0 +1,16 @@
+---
+import { getSettings } from '../lib/content';
+interface Props { inverted?: boolean }
+const { brand } = getSettings();
+const { inverted = false } = Astro.props;
+---
+<span class:list={['logo', { 'logo--inverted': inverted }]}>
+  <span class="logo__mark" aria-hidden="true">{brand.monogram}</span>
+  <span class="logo__name">{brand.name}</span>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--serif); font-weight: 700; white-space: nowrap; }
+  .logo__mark { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 2px solid currentColor; border-radius: 50%; font-size: 1.05rem; letter-spacing: -0.06em; }
+  .logo__name { font-size: 1.15rem; letter-spacing: 0.01em; }
+  .logo--inverted { opacity: .75; }
+</style>

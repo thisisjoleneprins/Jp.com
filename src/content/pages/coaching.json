@@ -1,0 +1,121 @@
+{
+  "id": "coaching",
+  "title": "Coaching",
+  "headline": "What You Don't See Drives What You Do.",
+  "metaDescription": "Do you keep running into the same patterns? A team that talks past each other or has stopped growing, a company culture that seems impossible to change, a role at work you can't seem to step out of, a choice you keep putting off? Most of the time it isn't about skills or good intentions. It's about what happens within and between people: what goes unsaid, the roles we slip into, and the habits we bring from our family, our culture and earlier experiences. We all respond from a part of ourselves we can't see. The better you understand your own, the better you understand the people around you.",
+  "heroImage": "coaching-hero",
+  "intro": [
+    "Do you keep running into the same patterns? A team that talks past each other or has stopped growing, a company culture that seems impossible to change, a role at work you can't seem to step out of, a choice you keep putting off? Most of the time it isn't about skills or good intentions. It's about what happens within and between people: what goes unsaid, the roles we slip into, and the habits we bring from our family, our culture and earlier experiences. We all respond from a part of ourselves we can't see. The better you understand your own, the better you understand the people around you.",
+    "That's where my coaching comes in.",
+    "I'm Jolene Prins, a Dutch entrepreneur and coach based in Amsterdam. I lived in India for six years, worked there for more than fourteen and co-founded THEY VISUALIZE VALUE, a creative communication agency with teams in Amsterdam and New Delhi. Working between two cultures taught me how much of communication happens below the surface. Today I help individuals, teams and schools see those patterns and choose what to do with them. My approach is systemic: I look at the person and at the bigger picture they are part of. I work in Amsterdam, The Netherlands in English and Dutch. With companies I always work on location; individual coaching can also take place online.",
+    "You're the traveller, I'm the guide. Together we set a clear goal, look at what's in the way and find your own way forward."
+  ],
+  "servicesHeading": "Coaching for Individuals, Teams and Schools",
+  "servicesSubheading": "Three ways to work together, each tailored to you.",
+  "tiles": [
+    {
+      "id": "organisations",
+      "title": "Companies & Organisations",
+      "image": "coaching-organisations",
+      "intro": [
+        "When a team gets stuck, it's rarely about skills. It's about how people talk to each other, who takes responsibility and what goes unsaid. I work with leaders and teams to make those dynamics visible and workable."
+      ],
+      "more": [
+        {
+          "type": "list",
+          "items": [
+            "Leadership coaching for managers who want to lead with more clarity and less pressure on themselves.",
+            "Team sessions on communication, feedback, conflict and collaboration.",
+            "Guidance in times of change, such as a merger, a split or new leadership, or when a team keeps running into the same problems.",
+            "Workshops and lectures on giving and receiving feedback, setting boundaries and stepping out of the rescuer role at work."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Always on location."
+        }
+      ],
+      "cta": {
+        "label": "Start the conversation",
+        "href": "/contact#organisations"
+      }
+    },
+    {
+      "id": "individuals",
+      "title": "Individuals",
+      "image": "coaching-individuals",
+      "intro": [
+        "Sometimes you need space to step back and look at your own life, and at the lens you're looking through. Maybe you're at a career crossroads, after a loss, in a relationship that keeps going in circles, or after years of caring for everyone but yourself."
+      ],
+      "more": [
+        {
+          "type": "paragraph",
+          "text": "I believe everyone has their own truth. We each look at the world through a lens shaped by our family, our culture and everything we've lived through, usually without knowing it. That lens decides how we see others, how we react and which roles we keep slipping into."
+        },
+        {
+          "type": "paragraph",
+          "text": "I know this from my own life. My training in Professional Communication and Systemic Work at Phoenix Opleidingen taught me to look at my own lens first. I discovered that children are born into the empty places of their parents, that our DNA determines more than we think, that triggers show up in the strangest moments and that assumptions can be dangerous. The better I understood myself, the better I understood the people around me, and the dynamics between us changed with it."
+        },
+        {
+          "type": "paragraph",
+          "text": "The better I understood myself, the better I understood the people around me, and the dynamics between us changed with it."
+        },
+        {
+          "type": "paragraph",
+          "text": "Talking about it can even keep you stuck. You can understand a pattern perfectly, tell the story again and again, and still fall into it every time. That's why I keep the talking to a minimum. You can understand a pattern perfectly and still fall into it every time. That's why we don't just talk. We work on breaking through the pattern itself, which often brings change faster than talking alone."
+        },
+        {
+          "type": "paragraph",
+          "text": "One-on-one coaching at your own pace."
+        },
+        {
+          "type": "paragraph",
+          "text": "In person in Amsterdam or online, in English or Dutch."
+        }
+      ],
+      "cta": {
+        "label": "Plan a free introductory conversation",
+        "href": "/contact#coaching"
+      }
+    },
+    {
+      "id": "artists",
+      "title": "Artists & Creatives",
+      "image": "coaching-artists",
+      "intro": [
+        "Artists are often the most uncertain people in the world, while they create the most stunning things. Sometimes that insecurity gets in the way of the success the work deserves. That's where I can help you."
+      ],
+      "more": [
+        {
+          "type": "paragraph",
+          "text": "As an artist manager & coach, I see every day what it takes to go from making something beautiful to being seen, heard and booked. I know the nerves before a performance, the silence after a release and the doubt about whether it's good enough. I also know how much changes once an artist starts to believe in their own work."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Coaching on confidence, visibility and stage nerves.",
+            "Dealing with rejection, criticism and waiting for results.",
+            "Taking the step from passion to profession, including your story, your positioning and asking a fair price.",
+            "Balancing the creative and the business side.",
+            "Dynamics within bands and creative partnerships."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "In person in Amsterdam or online, in English or Dutch."
+        }
+      ],
+      "cta": {
+        "label": "Plan a free introductory conversation",
+        "href": "/contact#coaching"
+      }
+    }
+  ],
+  "closing": {
+    "text": "Not sure where to start? Every track begins with a free introductory conversation, in English or Dutch, to find out what you need and whether we're a good fit.",
+    "cta": {
+      "label": "Plan an introductory conversation",
+      "href": "/contact#coaching"
+    }
+  }
+}

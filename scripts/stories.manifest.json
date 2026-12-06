@@ -1,0 +1,519 @@
+{
+  "$comment": "One entry per distinct English story. Paths are relative to `base` inside the read-only asset root. `order` is the stable editorial order for undated stories (interleaves the source series). Images: main = wide banner, card = index crop, portrait = article crop, inline = additional images (pair). Status `held` entries are never staged for publishing; `reason` says why.",
+  "base": "Website pages/Website pages/04. Blog Article/",
+  "stories": [
+    {
+      "id": "running-late-right-on-time",
+      "order": 10,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 01",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/01. Running late, right on Time",
+      "source": "Blog/ENG-Running late, right on Time.pages",
+      "images": {
+        "main": "Desktop Main Image/Big Banners 14.jpg",
+        "card": "Desktop Main Image/Big Banners 14.jpg",
+        "portrait": "Blog Main Image/Artboard 2.jpg",
+        "inline": [
+          "Additional images/IN_iStock-854419162_Credit Sonia Dhankhar.jpg",
+          "Additional images/iStock-2187475640_Credit Vinayak Jagtap.jpg"
+        ]
+      }
+    },
+    {
+      "id": "lucky-duck",
+      "order": 11,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 02",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/02. Lucky Duck, despite the revised culture shock",
+      "source": "Blog/ENG-Lucky duck, despite the revised culture shock.pages",
+      "docx": "Blog/ENG-Lucky duck, despite the revised culture shock.docx",
+      "images": {
+        "main": "Main Image/Original/image00015.jpeg",
+        "card": "Main Image/Big Banners 26.jpg",
+        "portrait": "Blog Image/Artboard 25.jpg",
+        "inline": [
+          "Additional Images/iStock-1191635117_Credit Kateryna Kovarzh.jpg",
+          "Additional Images/iStock-1724322725_Credit Parichart Thongmee.jpg"
+        ]
+      }
+    },
+    {
+      "id": "eavesdropping",
+      "order": 12,
+      "collection": "beyond-the-work",
+      "series": "BtW 01",
+      "folder": "Blogs Beyond The Work/01. Eavesdropping",
+      "source": "Blog/ENG-Eavesdropping.pages",
+      "docx": "Blog/ENG-Eavesdropping.docx",
+      "images": {
+        "main": "Main Image/image00009-copy.jpg"
+      }
+    },
+    {
+      "id": "the-other-side-of-the-house",
+      "order": 13,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 02",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/02. The other side of the house",
+      "source": "Blog/ENG-The other side of the house .pages",
+      "docx": "Blog/ENG-The other side of the house .docx",
+      "images": {
+        "main": "Desktop Main Image/Medium Banners 4.jpg",
+        "card": "Desktop Main Image/Medium Banners 4.jpg",
+        "portrait": "Blog Image/Artboard 11.jpg",
+        "inline": [
+          "Additional Images/IN_iStock-175484096_Credit vkbhat.jpg",
+          "Additional Images/IN_iStock-2156887166_Credit Kazi MD Mahtab Uddin.jpg"
+        ]
+      }
+    },
+    {
+      "id": "the-addiction-of-flying-business-class",
+      "order": 14,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 03",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/03. The addiction of flying business class",
+      "source": "Blog/ENG- The addiction of flying Business Class.pages",
+      "docx": "Blog/ENG- The addiction of flying Business Class.docx",
+      "images": {
+        "main": "DesktopMain Image/Big Banners 25.jpg",
+        "card": "DesktopMain Image/Big Banners 25.jpg",
+        "portrait": "Blog Image/Artboard 26.jpg",
+        "inline": [
+          "Additional Image/iStock-1141775104_Credit VEX Collective.jpg",
+          "Additional Image/iStock-1268894364_Credit EoNaYa.jpg"
+        ]
+      }
+    },
+    {
+      "id": "why-isnt-this-going-faster",
+      "order": 15,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 03",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/03. why isn't this going Faster",
+      "source": "Blog/IN-Why Isn't this going faster.pages",
+      "docx": "Blog/IN-Why Isn't this going faster.docx",
+      "images": {
+        "main": "desktop Image/Medium Banners 11.jpg",
+        "card": "desktop Image/Medium Banners 11.jpg",
+        "portrait": "Blog Image/Artboard 10.jpg",
+        "inline": [
+          "Additional images/IN-iStock-2148078678_Credit Lalam.jpg",
+          "Additional images/NL_iStock-1028170668)_Credit Lindrik.jpg"
+        ]
+      }
+    },
+    {
+      "id": "a-gap-year-after-40",
+      "order": 16,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 04",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/04. A gap year after 40",
+      "source": "Blog/ENG- A gap year after 40.pages",
+      "docx": "Blog/ENG- A gap year after 40.docx",
+      "images": {
+        "main": "Main Image/Original/unnamed.jpg",
+        "card": "Main Image/Big Banners 28.jpg",
+        "portrait": "Blog Image/Artboard 27.jpg",
+        "inline": [
+          "Additional Image/IMG_0756.JPG",
+          "Additional Image/IMG_7629.HEIC"
+        ]
+      }
+    },
+    {
+      "id": "the-hazing-ritual",
+      "order": 17,
+      "collection": "beyond-the-work",
+      "series": "BtW 04",
+      "folder": "Blogs Beyond The Work/04. The Hazing Ritual",
+      "source": "Blog/Blog ENG/The Hazing Ritual.pages",
+      "images": {
+        "main": "Main Image/For-website-02.jpg",
+        "inline": [
+          "Additional Image/dreamstime_xxl_130546060_Credit  130546060 © Poike2017 | Dreamstime.com.jpg",
+          "Additional Image/dreamstime_xxl_30342519_Credit  30342519 © Guarant | Dreamstime.com.jpg",
+          "Additional Image/dreamstime_xxl_9091444_ID_ID 9091444 Credit: © Vitalius | Dreamstime.com .jpg"
+        ]
+      }
+    },
+    {
+      "id": "rediscovering-pushkar",
+      "order": 18,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 04",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/04. Rediscovering Pushkar",
+      "source": "Blog/ENG- Rediscoverig Pushkar.pages",
+      "docx": "Blog/ENG- Rediscoverig Pushkar.docx",
+      "images": {
+        "main": "Desktop Main Image/Medium Banners 12.jpg",
+        "card": "Desktop Main Image/Medium Banners 12.jpg",
+        "portrait": "Blog Image/Artboard 12.jpg",
+        "inline": [
+          "Additional images/IN_iStock-2173188613_Credit Emily_M_Wilson.jpg",
+          "Additional images/IN_iStock-908017680_Credit Sakshi Jainjpg.jpg"
+        ]
+      }
+    },
+    {
+      "id": "landour-love-and-letting-go",
+      "order": 19,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 05",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/05. Travellng solo",
+      "source": "Blog/ENG- Landour, love and letting go.pages",
+      "docx": "Blog/ENG- Landour, love and letting go.docx",
+      "images": {
+        "main": "Main Image/Original/For-website-1.jpg",
+        "card": "Main Image/Big Banners 23.jpg",
+        "portrait": "Blog Image/Artboard 19.jpg",
+        "inline": [
+          "Additional Image/IMG_5986.HEIC",
+          "Additional Image/iStock-1392494719_Credit FTiare.jpg"
+        ]
+      }
+    },
+    {
+      "id": "roughing-it",
+      "order": 20,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 05",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/05. Roughing it",
+      "source": "Blog/IN_Roughing it .pages",
+      "docx": "Blog/IN_Roughing it .docx",
+      "images": {
+        "main": "Desktop Main image/Insta post image/For website.jpg",
+        "card": "Desktop Main image/Big Banners 15.jpg",
+        "portrait": "Blog Image/Artboard 16.jpg",
+        "inline": [
+          "Additional images/IN_iStock-183507738_Credit Vardhan.jpg",
+          "Additional images/NL_iStock-893621086_Credit sam_eder.jpg"
+        ]
+      }
+    },
+    {
+      "id": "indian-men-dont-kiss",
+      "order": 21,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 06",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/06. Indian men don't kiss...",
+      "source": "Blog/ENG- Indian men don’t kiss….pages",
+      "docx": "Blog/ENG- Indian men don’t kiss….docx",
+      "images": {
+        "main": "Main Image/Original/For-website.jpg",
+        "card": "Main Image/Big Banners 19.jpg",
+        "portrait": "Blog Image/Artboard 5.jpg",
+        "inline": [
+          "Additional Image/iStock-597261088-Credit MaximFesenko .jpg",
+          "Additional Image/iStock-911945228_Credit nicoletaionescu.jpg"
+        ]
+      }
+    },
+    {
+      "id": "do-you-like-spicy-food",
+      "order": 22,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 06",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/06. Do you Like Spicy Food",
+      "source": "Blog/IN_Do you like spicy food? .pages",
+      "docx": "Blog/IN_Do you like spicy food? .docx",
+      "markers": {
+        "lehengas1": "lehengas¹",
+        "pooja2": "pooja²",
+        "rangoli3": "rangoli³",
+        "Mehendi4": "Mehendi⁴"
+      },
+      "images": {
+        "main": "Desktop Main Image/Original Image/For-website-1.jpg",
+        "card": "Desktop Main Image/Medium Banners 1.jpg",
+        "portrait": "Blog Image/Artboard 13.jpg",
+        "inline": [
+          "Additional images/317A6435.JPG",
+          "Additional images/A83I7975.JPG"
+        ]
+      }
+    },
+    {
+      "id": "navigating-power-outages-in-the-west",
+      "order": 23,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 08",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/08. Navigating Power Outages in the West",
+      "source": "Blog/ENG- Navigating Power Outages in the West.pages",
+      "docx": "Blog/ENG- Navigating Power Outages in the West.docx",
+      "images": {
+        "main": "Desktop Main Image/File 1.jpg",
+        "mainCredit": "jack-sooksan / iStock",
+        "card": "Desktop Main Image/File 1.jpg",
+        "portrait": "Blog Image/Artboard 2 copy.jpg",
+        "inline": [
+          "Additional Image/iStock-1443316357_Credit Jasper Neupane.jpg",
+          "Additional Image/iStock-2212080104_Credit BeritK.jpg"
+        ]
+      }
+    },
+    {
+      "id": "finding-the-care-in-healthcare",
+      "order": 24,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 07",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/07. Finding the Care in Health",
+      "source": "Blog/Finding the “care” in “healthcare”.pages",
+      "docx": "Blog/Finding the “care” in “healthcare”.docx",
+      "images": {
+        "main": "Main Image/Original/For-website-2.jpg",
+        "card": "Main Image/Medium Banners 3.jpg",
+        "portrait": "Blog Image/Artboard 14.jpg",
+        "inline": [
+          "Additional images/IMG_7515 2_Credit Jolene Prins.heic",
+          "Additional images/IN_iStock-1402641032_Credit vinodkumar Amberkhane.jpg"
+        ]
+      }
+    },
+    {
+      "id": "abroad-for-the-very-first-time",
+      "order": 25,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 09",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/09. Abroad for the Very FIrst Time",
+      "source": "Blog/ENG- Abroad for the very first time….pages",
+      "docx": "Blog/ENG- Abroad for the very first time….docx",
+      "images": {
+        "main": "Main Image/Original/For-website-2.jpg",
+        "card": "Main Image/Big Banners 22.jpg",
+        "portrait": "Blog Image/Artboard 20.jpg",
+        "inline": [
+          "Additional Image/IMG_5071 2.HEIC",
+          "Additional Image/IMG_7832 2.heic"
+        ]
+      }
+    },
+    {
+      "id": "pinning-my-hopes-on-artificial-rain",
+      "order": 26,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 08",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/08. Pinning my hope son artificial rain",
+      "source": "Blog/Pinning my hopes on artificial rain .pages",
+      "docx": "Blog/Pinning my hopes on artificial rain .docx",
+      "images": {
+        "main": "Main image/Orighinal/For-website-3.jpg",
+        "card": "Main image/Medium Banners 6.jpg",
+        "portrait": "Blog Image/Artboard 15.jpg",
+        "inline": [
+          "Additional images/IN_iStock-2175083463_Credit bruev.jpg",
+          "Additional images/IN_iStock-683973882_Credit reddees.jpg"
+        ]
+      }
+    },
+    {
+      "id": "a-fresh-look-at-dutch-culture",
+      "order": 27,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 10",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/10. A Fresh Look at Dutch Culture",
+      "source": "Blog/ENG- A Fresh Look at Dutch Culture.pages",
+      "docx": "Blog/ENG- A Fresh Look at Dutch Culture.docx",
+      "images": {
+        "main": "Main Image/Original/For-website-01.jpeg",
+        "card": "Main Image/Big Banners 27.jpg",
+        "portrait": "Blog Image/Artboard 24.jpg",
+        "inline": [
+          "Additional Image/IMG_4993.HEIC",
+          "Additional Image/IMG_5295.HEIC"
+        ]
+      }
+    },
+    {
+      "id": "horn-please",
+      "order": 28,
+      "existing": true,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 09",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/09. Horn Please",
+      "source": "Blog/HORN PLEASE.pages",
+      "docx": "Blog/HORN PLEASE.docx"
+    },
+    {
+      "id": "pure-intentions",
+      "order": 29,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 12",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/12. Pure Intentions",
+      "source": "Blog/ENG-Pure Intentions.pages",
+      "docx": "Blog/ENG-Pure Intentions.docx",
+      "images": {
+        "main": "Main Image/Original/For-website_2-BW.jpg",
+        "card": "Main Image/Big Banners 24.jpg",
+        "portrait": "Blog Image/Artboard 22.jpg",
+        "inline": [
+          "Additional Image/IMG_5259.HEIC",
+          "Additional Image/IMG_5435.HEIC"
+        ]
+      }
+    },
+    {
+      "id": "the-heart-of-valentines-day",
+      "order": 30,
+      "existing": true,
+      "collection": "beyond-the-work",
+      "series": "BtW 06",
+      "folder": "Blogs Beyond The Work/06. The heart of Valetine's Day",
+      "source": "Blog/Blog ENG/The Heart of Valentine’s Day.pages"
+    },
+    {
+      "id": "hitting-the-books-to-learn-hindi",
+      "order": 31,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 10",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/10. Hitting the Books",
+      "source": "Blog/Hitting the books to learn Hindi.pages",
+      "docx": "Blog/Hitting the books to learn Hindi.docx",
+      "images": {
+        "main": "Main image/Original/For-website-2.jpg",
+        "card": "Main image/Medium Banners 7.jpg",
+        "portrait": "Blog Image/Artboard 17.jpg",
+        "inline": [
+          "Additional images/IMG_9964_Credit JolenePrins.jpeg",
+          "Additional images/Lunchbreak_Credit Joleneprins.jpeg"
+        ]
+      }
+    },
+    {
+      "id": "should-i-be-married",
+      "order": 32,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 13",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/13. Should I be Married",
+      "source": "Blog/ENG- Should I be married?.pages",
+      "docx": "Blog/ENG- Should I be married?.docx",
+      "images": {
+        "main": "Main Image/Original/DSC_2655_MAX-RESOLUCION-jpg-copy.jpg",
+        "card": "Main Image/Big Banners 18.jpg",
+        "portrait": "Blog Image/Artboard 4.jpg",
+        "inline": [
+          "Additional Image/IMG_3088.jpg",
+          "Additional Image/iStock-1486907196_Credit kieferpix.jpg"
+        ]
+      }
+    },
+    {
+      "id": "living-and-surviving-in-delhis-traffic",
+      "order": 33,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 11",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/11. Living in Delhi's Traffic",
+      "source": "Blog/IN_Why a Driver is Worth Gold.pages",
+      "docx": "Blog/IN_Why a Driver is Worth Gold.docx",
+      "images": {
+        "main": "Main image/Original/For-website.jpg",
+        "card": "Main image/Medium Banners 9.jpg",
+        "portrait": "Blog Image/Artboard 3.jpg",
+        "inline": [
+          "Additional images/IN_VasantKunjTraffic_Credit JolenePrins.jpeg",
+          "Additional images/IN_iStock-1036234866_Credit patreon.com:_shahz_ .jpg"
+        ]
+      }
+    },
+    {
+      "id": "the-tap",
+      "order": 34,
+      "collection": "beyond-two-worlds",
+      "series": "BWS 15",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/15. The Tap",
+      "source": "The tab that followed me home.pages",
+      "titleFromFirst": true,
+      "images": {
+        "main": "Main image/CreditEdimar Barbosa _iStock-659446988.jpg",
+        "inline": [
+          "Additional images/Credit_Gatot Adriansyah _iStock-2248166630.jpg",
+          "Additional images/Credit_Renphoto_iStock-531184844-modified-3917699b-cf22-4ffb-8c19-9dc20a89d1d5.jpg"
+        ]
+      }
+    },
+    {
+      "id": "the-fine-art-of-negotiating",
+      "order": 35,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 12",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/12. The fine art of negotiating ",
+      "source": "Blog/ENG-The fine art of negotiating.pages",
+      "docx": "Blog/ENG-The fine art of negotiating.docx",
+      "images": {
+        "main": "Main image/Original/For-website.jpg",
+        "card": "Main image/Medium Banners 2.jpg",
+        "portrait": "Blog Image/Artboard 21.jpg",
+        "inline": [
+          "Additional images/IMG_2731.jpeg",
+          "Additional images/IMG_2740.jpeg"
+        ]
+      }
+    },
+    {
+      "id": "a-simple-habit-from-amsterdam",
+      "order": 36,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 13",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/13. How a simple habit from Amsterdam found its way",
+      "source": "Blog/ENG_How a Simple Habit from Amsterdam Found Its Way to Delhi and Why It Matters.pages",
+      "docx": "Blog/ENG_How a Simple Habit from Amsterdam Found Its Way to Delhi and Why It Matters.docx",
+      "images": {
+        "main": "Main image/Original/Waste.jpg",
+        "card": "Main image/Big Banners 13.jpg",
+        "portrait": "Blog Image/Artboard 23.jpg",
+        "inline": [
+          "Additional images/iStock-1213819204_Credit Nitish Gupta.jpg",
+          "Additional images/iStock-822413444_Credit RuslanKaln.jpg"
+        ]
+      }
+    },
+    {
+      "id": "finally-going-home",
+      "order": 37,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 14",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/14. Going Home",
+      "source": "Blog/ENG_Going home, even though I've never been there.pages",
+      "titleFromFirst": true,
+      "images": {
+        "main": "Main image/CreditiEyeEm Mobile GmbH _Stock-2183224009-1.jpg",
+        "mainCredit": "EyeEm Mobile GmbH / iStock"
+      },
+      "notes": "Additional Images holds ten candidates (eight uncredited istockphoto 1024px comps plus two shoot photos) with no selection; none used."
+    },
+    {
+      "id": "cultural-immersion",
+      "order": 38,
+      "collection": "beyond-two-worlds",
+      "series": "BTS 15",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/15. Immersing Culture",
+      "source": "15. Cultural Immersion .pages",
+      "titleFromFirst": true,
+      "images": {
+        "main": "For website/Wide image for website.jpg",
+        "mainCredit": "Olga Gavrilova / iStock",
+        "card": "For website/Wide image for website.jpg",
+        "portrait": "For website/Tall image for website.jpg",
+        "portraitCredit": "Olga Gavrilova / iStock"
+      },
+      "notes": "Two crop variants exist (‘… for website’ and ‘2 … image’); the unnumbered pair is used. Loose candidate photos in the folder have no selection; none used inline.",
+      "subtitleFromSecond": true
+    }
+  ],
+  "held": [
+    {
+      "id": "dealing-with-the-dutch",
+      "collection": "beyond-two-worlds",
+      "folder": "Blogs Beyond Two Worlds/Blogs BTS/Dealing with the Dutch",
+      "source": "Dealing with the Dutch.pages",
+      "reason": "Not written by Jolene: first-person account by a THEY team member (refers to ‘my Managing Director, Jolene Prins’). No author, images or approval for a guest post. Needs owner decision."
+    },
+    {
+      "id": "first-steps-to-independence",
+      "collection": "beyond-two-worlds",
+      "folder": "Blogs Beyond Two Worlds/Blogs BWS/14. First step to indepency",
+      "source": "Blog/ENG_First Steps to Indepency.pages",
+      "reason": "Source still contains editorial scaffolding: a LinkedIn intro and an unresolved ‘Quote Option:’ with two candidate pull quotes. No Word copy. Its main image (iStock-2210816705) is also filed in the Cultural Immersion folder; additional images are ten uncredited 1024px comps. Needs owner choice of quote and images."
+    }
+  ]
+}

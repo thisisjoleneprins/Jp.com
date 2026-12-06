@@ -1,0 +1,618 @@
+{
+  "$comment": "Selected public assets derived from the read-only iCloud asset root. Paths in `source` are relative to that root. Run `npm run assets` with JP_ASSET_ROOT set to regenerate public/media and src/content/assets/assets.json. Never point this at the whole iCloud tree. The hero video and gateway overlay are produced by scripts/derive_gateway.py (G1).",
+  "images": [
+    {
+      "id": "home-hero-poster",
+      "source": "Website pages/Website pages/01. Home/Images/Landing page image/4.jpg",
+      "alt": "A Dutch windmill and a lavender field seen through a carved red Indian gateway",
+      "maxWidth": 2400
+    },
+    {
+      "id": "home-quote",
+      "source": "Website pages/Website pages/01. Home/Images/Quote wooden shoes Image/DSC_2652_JPEG - 2048px para uso web.jpg",
+      "alt": "A woman in a purple lehenga looks at a golden bridal outfit in a shop window",
+      "maxWidth": 2400
+    },
+    {
+      "id": "my-story-portrait",
+      "source": "Website pages/Website pages/02. About/Images/Main image/DSC_2244_MAX RESOLUCION (jpg).jpg",
+      "alt": "Jolene Prins walking down a narrow street in Delhi, carrying her shoes",
+      "maxWidth": 2400
+    },
+    {
+      "id": "author-portrait",
+      "source": "Website pages/Website pages/08. My Services/Images/DSC_0807.JPG",
+      "crop": [
+        0.12,
+        0.08,
+        0.88,
+        0.585
+      ],
+      "alt": "Portrait of Jolene Prins",
+      "maxWidth": 480
+    },
+    {
+      "id": "blog-hero",
+      "source": "Website pages/Website pages/03. Blog desktop/Main Image/Blog image 1.jpg",
+      "alt": "Jolene Prins sitting on a cushioned crate beside a man at a roadside stall in India",
+      "maxWidth": 2400
+    },
+    {
+      "id": "coaching-hero",
+      "source": "Website pages/Website pages/08. My Services/Images/Main image/3679.jpg",
+      "alt": "Jolene Prins speaking on stage in front of a screen that reads: In India, you don't just grow a business. You grow as a person.",
+      "maxWidth": 2400
+    },
+    {
+      "id": "coaching-organisations",
+      "source": "Website pages/Website pages/08. My Services/Images/DSC_0868.JPG",
+      "aspect": [
+        6,
+        5
+      ],
+      "alt": "Jolene Prins explaining something with both hands in a bright room",
+      "maxWidth": 1440
+    },
+    {
+      "id": "coaching-individuals",
+      "source": "Website pages/Website pages/08. My Services/Images/DSC_0777.JPG",
+      "aspect": [
+        6,
+        5
+      ],
+      "alt": "Jolene Prins sitting on an orange bench in a white room",
+      "maxWidth": 1440
+    },
+    {
+      "id": "coaching-artists",
+      "source": "Website pages/Website pages/08. My Services/Images/DSC_1137.JPG",
+      "aspect": [
+        6,
+        5
+      ],
+      "alt": "Jolene Prins with her arms stretched wide in front of a bright window",
+      "maxWidth": 1440
+    },
+    {
+      "id": "story-horn-please-main",
+      "source": "Website pages/Website pages/04. Blog Article/Blogs Beyond Two Worlds/Blogs BTS/09. Horn Please/Main image/Original/For-website.jpg",
+      "alt": "A brightly painted Tata truck on an Indian highway",
+      "maxWidth": 2000
+    },
+    {
+      "id": "story-horn-please-card",
+      "source": "Website pages/Website pages/04. Blog Article/Blogs Beyond Two Worlds/Blogs BTS/09. Horn Please/Main image/Medium Banners 5.jpg",
+      "alt": "A brightly painted Tata truck on an Indian highway",
+      "maxWidth": 610
+    },
+    {
+      "id": "story-horn-please-portrait",
+      "source": "Website pages/Images Blogs_resized/Artboard 18.jpg",
+      "alt": "A brightly painted Tata truck on an Indian highway under a grey sky",
+      "maxWidth": 591
+    },
+    {
+      "id": "story-horn-please-cattle",
+      "source": "Website pages/Website pages/04. Blog Article/Blogs Beyond Two Worlds/Blogs BTS/09. Horn Please/Additional images/IN_iStock-1402850289_Credit Dinesh Ahir.jpg",
+      "alt": "Cattle walking along a road in India",
+      "credit": "Dinesh Ahir / iStock",
+      "maxWidth": 2120
+    },
+    {
+      "id": "story-horn-please-trucks",
+      "source": "Website pages/Website pages/04. Blog Article/Blogs Beyond Two Worlds/Blogs BTS/09. Horn Please/Additional images/iStock-465151144_Credit OceanFishing.jpg",
+      "alt": "A line of colourfully painted trucks on an Indian road",
+      "credit": "OceanFishing / iStock",
+      "maxWidth": 2152
+    },
+    {
+      "id": "story-heart-of-valentines-day-main",
+      "source": "Website pages/Website pages/04. Blog Article/Blogs Beyond The Work/06. The heart of Valetine's Day/Main Image/For-website.jpg",
+      "alt": "A small girl walking alone across a patch of sunlit ground, in black and white",
+      "maxWidth": 2000
+    },
+    {
+      "id": "media-enterprise-world-cover",
+      "source": "Website pages/Website pages/05. Media/Interviews/Enterprise World/Cover.jpeg",
+      "alt": "Cover of The Enterprise World, May 2025, featuring Jolene Prins",
+      "maxWidth": 1000
+    },
+    {
+      "id": "media-cio-views-cover",
+      "source": "Website pages/Website pages/05. Media/Interviews/CIO Views/Cover Page(web).jpg",
+      "alt": "Cover of CIO Views, August 2025, featuring Jolene Prins",
+      "maxWidth": 1000
+    },
+    {
+      "id": "gallery-beach-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Beach/1.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "A wooden fishing boat on a palm-fringed Indian beach",
+      "credit": "worldwidephotoweb / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-beach-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Beach/1a.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "A sandy path through the dunes to a Dutch beach",
+      "credit": "catolla / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-cow-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Cow/2.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "A white cow standing in front of a carved turquoise door in India",
+      "credit": "master2 / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-cow-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Cow/2a.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "A black-and-white cow in a green Dutch meadow",
+      "credit": "Clara Bastian / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-tower-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Tower/3.jpg",
+      "aspect": [
+        1401,
+        2141
+      ],
+      "alt": "The Qutub Minar in Delhi beside old stone ruins",
+      "credit": "vijay kumar / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-tower-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Tower/3a.jpg",
+      "aspect": [
+        1401,
+        2141
+      ],
+      "alt": "The Munttoren clock tower in Amsterdam above a busy street",
+      "credit": "serts / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-mother-and-child-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Mother and Child/4.jpg",
+      "aspect": [
+        2560,
+        2560
+      ],
+      "alt": "A mother and child feeding fish from a riverside step in India",
+      "credit": "EyeEm Mobile GmbH / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-mother-and-child-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Mother and Child/4a.jpg",
+      "aspect": [
+        2560,
+        2560
+      ],
+      "alt": "A mother holding a small child watching ducks on a canal",
+      "credit": "gregory lee / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-laundry-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Laundry/5.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "Colourful clothes drying on a line against a weathered blue wall in India",
+      "credit": "AusteGuogaite / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-laundry-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Laundry/5a.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "Washing hanging on a line in front of Dutch wooden houses",
+      "credit": "kruwt / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-metro-station-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Metro Station/6.jpg",
+      "aspect": [
+        1440,
+        959
+      ],
+      "alt": "A Delhi Metro train arriving at an elevated station",
+      "credit": "Mirko Kuzmanovic / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-metro-station-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Metro Station/6a.jpg",
+      "aspect": [
+        1440,
+        959
+      ],
+      "alt": "A metro train at an Amsterdam station under a curved glass roof",
+      "credit": "David Peperkamp / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-parliament-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Parliament/7.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "A red sandstone government building in New Delhi behind a reflecting pool",
+      "credit": "saiko3p / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-parliament-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Parliament/7a.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "The Gothic hall of the Binnenhof in The Hague at dusk",
+      "credit": "neirfy / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-schoolkids-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Schoolkids/8.jpg",
+      "aspect": [
+        2119,
+        1414
+      ],
+      "alt": "Indian schoolchildren with backpacks walking to school",
+      "credit": "lakshmiprasad S / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-schoolkids-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Schoolkids/8a.jpg",
+      "aspect": [
+        2119,
+        1414
+      ],
+      "alt": "Schoolgirls with backpacks climbing a staircase",
+      "credit": "dusanpetkovic / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-traffic-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Traffic/9.jpg",
+      "aspect": [
+        2124,
+        1411
+      ],
+      "alt": "Dense traffic of cars and auto-rickshaws in India",
+      "credit": "shigemitsu / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-traffic-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Traffic/9a.jpg",
+      "aspect": [
+        2124,
+        1411
+      ],
+      "alt": "Cars waiting at traffic lights under blue road signs in the Netherlands",
+      "credit": "DutchScenery / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-tractor-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Tractor/10.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "A red tractor on a dusty Indian hillside",
+      "credit": "picture Umar / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-tractor-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Tractor/10a.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "A tractor working beside a field of red tulips",
+      "credit": "EKH-Pictures / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-streetfood-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Streetfood/11a.jpg",
+      "aspect": [
+        1694,
+        1769
+      ],
+      "alt": "A large pan of biryani at an Indian street stall",
+      "credit": "AROYBARMAN / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-streetfood-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Streetfood/11.jpg",
+      "aspect": [
+        1694,
+        1769
+      ],
+      "alt": "Filled bread rolls at a stall in front of Amsterdam canal houses",
+      "credit": "extravagantni / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-shoes-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Shoes/12a.jpg",
+      "aspect": [
+        2120,
+        1414
+      ],
+      "alt": "Rows of embroidered Rajasthani leather slippers",
+      "credit": "Carlos Martinez Subirats / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-shoes-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Shoes/12.jpg",
+      "aspect": [
+        2120,
+        1414
+      ],
+      "alt": "Rows of painted Dutch wooden clogs",
+      "credit": "Tamer ALKIS / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-transport-bicycle-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Transport bicycle/13a.jpg",
+      "aspect": [
+        2560,
+        2035
+      ],
+      "alt": "A cycle rickshaw loaded with a tall stack of rolled carpets",
+      "credit": "urbancow / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-transport-bicycle-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Transport bicycle/13.jpg",
+      "aspect": [
+        2560,
+        2035
+      ],
+      "alt": "A cargo bike carrying mattresses on a Dutch street",
+      "credit": "Liefvoort / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-schoolbus-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Schoolbus/14.jpg",
+      "aspect": [
+        2119,
+        1414
+      ],
+      "alt": "Indian schoolchildren in uniform running from a yellow school bus",
+      "credit": "stockimagesbank / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-schoolbus-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Schoolbus/14a.jpg",
+      "aspect": [
+        2119,
+        1414
+      ],
+      "alt": "A child with a backpack climbing onto a blue bus",
+      "credit": "dusanpetkovic / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-roundabout-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Roundabout/15a.jpg",
+      "aspect": [
+        1440,
+        888
+      ],
+      "alt": "A planted roundabout with black and yellow kerbs in India",
+      "credit": "Naresh Sharma / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-roundabout-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Roundabout/15.jpg",
+      "aspect": [
+        1440,
+        888
+      ],
+      "alt": "A roundabout with signposts and shrubs in the Netherlands",
+      "credit": "André Muller / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-police-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Police/16.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "An Indian police officer's hands resting on a wooden stick",
+      "credit": "Dinesh Ahir / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-police-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Police/16a.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "Three Dutch police officers walking down a street, seen from behind",
+      "credit": "Mihajlo Maricic / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-gate-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Gate/17.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "Carved sandstone arches frame a pavilion on a lake in India",
+      "credit": "f9photos / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-gate-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Gate/17A.jpg",
+      "aspect": [
+        2121,
+        1414
+      ],
+      "alt": "Brick arches frame a historic courtyard and hall in the Netherlands at dusk",
+      "credit": "f9photos / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-flower-market-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Flowermarket/18.jpg",
+      "aspect": [
+        1440,
+        960
+      ],
+      "alt": "A flower stall piled with marigolds and bouquets in India",
+      "credit": "alainfinger / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-flower-market-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Flowermarket/18A.jpg",
+      "aspect": [
+        1440,
+        960
+      ],
+      "alt": "Bunches of tulips for sale at a Dutch flower market",
+      "credit": "Alexey Fedoren / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-bicycle-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Bicycle/19.jpg",
+      "aspect": [
+        1446,
+        960
+      ],
+      "alt": "Old bicycles parked in a row on an Indian street",
+      "credit": "karenpritchett / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-bicycle-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Bicycle/19A.jpg",
+      "aspect": [
+        1446,
+        960
+      ],
+      "alt": "Bicycles packed into a Dutch bike rack",
+      "credit": "Cheschhh / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-bench-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Bench/20.jpg",
+      "aspect": [
+        2310,
+        960
+      ],
+      "alt": "A green park bench under palm trees in an Indian garden",
+      "credit": "LensTales17 / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-bench-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Bench/20a.jpg",
+      "aspect": [
+        2310,
+        960
+      ],
+      "alt": "A wooden bench on a Dutch street with a red door behind it",
+      "credit": "Marc Goldman / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-street-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Streetimage/21a.jpg",
+      "aspect": [
+        2120,
+        1414
+      ],
+      "alt": "A crowded Indian street full of buses, auto-rickshaws and people",
+      "credit": "Arkadij Schell / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-street-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Streetimage/21.jpg",
+      "aspect": [
+        2120,
+        1414
+      ],
+      "alt": "Pedestrians crossing a busy Amsterdam street with a tram behind",
+      "credit": "funky-data / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-fruit-market-in",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Fruitmarket/22.jpg",
+      "aspect": [
+        2120,
+        1414
+      ],
+      "alt": "A vendor arranging vegetables at a busy Indian market",
+      "credit": "saiko3p / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "gallery-fruit-market-nl",
+      "source": "Website pages/Website pages/08. Gallery/Resized Gallery images/Fruitmarket/22a.jpg",
+      "aspect": [
+        2120,
+        1414
+      ],
+      "alt": "A vegetable stall under awnings at a Dutch market",
+      "credit": "ttatty / iStock",
+      "maxWidth": 1400
+    },
+    {
+      "id": "media-business-leaders-review",
+      "source": "Website pages/Website pages/05. Media/Interviews/Business Leaders Review/Jolene Webimage.jpg",
+      "alt": "Business Leaders Review feature graphic with a portrait of Jolene Prins, Managing Director and Co-Founder of THEY VISUALIZE VALUE",
+      "maxWidth": 1000
+    }
+  ],
+  "videos": []
+}

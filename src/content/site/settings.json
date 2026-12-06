@@ -1,0 +1,21 @@
+{
+  "brand": { "name": "Jolene Prins", "monogram": "JP", "homeHref": "/" },
+  "siteUrl": "https://joleneprins.com",
+  "nav": [
+    { "label": "My Story", "href": "/my-story" },
+    { "label": "Blog", "href": "/blog" },
+    { "label": "Coaching", "href": "/coaching" },
+    { "label": "Media", "href": "/media" },
+    { "label": "Contact", "href": "/contact" }
+  ],
+  "footer": {
+    "headline": "Let’s connect",
+    "newsletterHeading": "New stories, straight to your inbox.",
+    "newsletterEnabled": false,
+    "copyrightName": "Jolene Prins"
+  },
+  "collections": [
+    { "key": "beyond-two-worlds", "label": "Beyond Two Worlds" },
+    { "key": "beyond-the-work", "label": "Beyond the Work" }
+  ]
+}

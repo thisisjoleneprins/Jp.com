@@ -1,0 +1,93 @@
+# Decisions and gaps log
+
+Running log across every milestone brief. Items are appended after each run and never deleted. When an item is settled, its status changes to Resolved, with the date and the answer.
+Status: **Open** (waiting on Jolene/owner), **Provisional** (built one way, needs confirmation), **Resolved**.
+
+## Milestone F1–F4 · Foundation draft (4 Dec 2026)
+
+### Decisions needed
+
+| ID | Item | What the draft does now | Status |
+| --- | --- | --- | --- |
+| D1 | Coaching section heading: the final copy gives “…Individuals, Groups and Organisations” and “…Individuals, Teams and Schools”, and neither fits the tiles | Uses “Coaching for Individuals, Teams and Schools” | Provisional |
+| D2 | Coaching tile set: the notes name Groups & Workshops, the copy has Companies & Organisations / Individuals / Artists & Creatives | Uses the three fully written tiles | Provisional |
+| D3 | Coaching headline: Pages says “What You Don't See Drives What You Do.”, Keynote says “Better Communication Starts Between People” | Uses the final Pages copy | Provisional |
+| D4 | Coaching intro mentions “schools”, but there is no schools tile | Verbatim | Open |
+| D5 | Individuals tile repeats two sentences in the source | Published verbatim; Jolene to pick one of each | Open |
+| D6 | Former series names (Beyond the Saree / Beyond Wooden Shoes) in the author bio, My Story and blog intro | Verbatim; labels use Beyond Two Worlds / Beyond the Work | Open |
+| D7 | Blog page headline: the source folder is empty | “Thoughts Unleashed” from the old design | Provisional |
+| D8 | “HORN PLEASE!” title casing | “Horn Please!” as in the article export | Provisional |
+| D9 | Contact emails coaching@ / info@joleneprins.com come from the final copy | Shown as mailto links; inboxes must exist before launch | Open |
+| D10 | Home quote “same effect as the THEY website” | Not implemented; the effect needs to be specified | Open |
+| D11 | Gallery intro line “Same scene, different shores, shared emotions” | Not used (Home copy gives only the title) | Open |
+| D12 | Image picks: My Story DSC_2244; coaching tiles DSC_0868 / DSC_0777 / DSC_1137; coaching hero 3679 | Used | Provisional |
+| D13 | Typo fix “things.Sometimes” in the Artists tile (only wording change made) | Space inserted | Provisional |
+
+### Gaps
+
+| ID | Gap | Impact / next step | Status |
+| --- | --- | --- | --- |
+| G1 | Gateway-over-windmill moving overlay: no clean foreground layer | **4 Dec (Phase 2):** gateway layer derived from the composite (`scripts/derive_gateway.py`); the windmill turns, then the gateway moves in; composite kept for reduced motion. Jolene to approve the look (lavender bed stays in the foreground layer) | Provisional |
+| G2 | WordPress lehenga video not located | Photo fallback (authorised) | Open |
+| G3 | Helvetica Now webfont files missing | Falls back to Helvetica Neue / Helvetica / Arial | Open |
+| G4 | No logo file | JP monogram + wordmark in live text | Open |
+| G5 | No author photo | Crop of coaching shoot DSC_0807 as stand-in | Open |
+| G6 | Story dates, captions and main-image credits have no evidence | Omitted; still none for all 29 stories (Cultural Immersion's ‘Date written: 22 August 2025’ is a writing date, not a publication date). Undated stories use a stable editorial order (D19) | Open |
+| G7 | Valentine story has no portrait crop in Images Blogs_resized | Wide banner layout used; same for Eavesdropping, The Hazing Ritual, Finally going home and The Tap (no artboard crop supplied) | Open |
+| G8 | Media entries Alfrik, Business Leaders Review, Businesspress, All Around Worlds, India Insight Festival not verified | **4 Dec:** Business Leaders Review, Businesspress.online and All Around Worlds verified and published. Alfrik (page unreachable) and India Insight Festival (site unreachable; event listing) still held | Open (2 left) |
+| G9 | Gallery: file numbering does not reliably mean India first; Bench crop doesn't match its originals | **Resolved 4 Dec:** all 22 subjects verified against labelled originals (5 are Netherlands-first by number; Bench verified by eye); ledger in source map | Resolved |
+| G10 | Social links, policy pages, newsletter form | Not shown until real targets / working sign-up | Open |
+| G11 | Booking not live | Intake CTAs go to /contact#coaching | Open |
+| G12 | Draft sets noindex on all pages | Remove at launch (6) | Open |
+| G13 | Browser review ran in headless Chrome in the sandbox, not on the Mac | Phase 2 review also headless (Chrome, 1440×900 / 390×844). Aditya spotted the slider scroll trap on the Mac (fixed 4 Dec) — keep reviewing in Brave/Safari | Open |
+
+## Milestone 2 · Content and search (4 Dec 2026)
+
+### Decisions needed
+
+| ID | Item | What the build does now | Status |
+| --- | --- | --- | --- |
+| D14 | *Dealing with the Dutch* (BTS folder) is written by a THEY team member, not Jolene | Held; publish as a guest post (needs author name/photo) or drop? | Open |
+| D15 | *First Steps to Independence* still has a LinkedIn intro and an undecided “Quote Option” (two candidate pull quotes); its main image is also filed under Cultural Immersion; extra images are uncredited comps | Held until Jolene picks the quote and images | Open |
+| D16 | Wording slips kept verbatim (source is final): Hazing — “It’s is”, “as part It’s all part of”, “Talfrette” vs subhead “Talferette”; Gap Year pull quote ends “? “”; Negotiating heading “…sales deal..”; title “Running late, right on Time.” (trailing full stop); Pushkar heading ‘Puskhar 2.0’; Simple Habit “I’n not sure”; “Why isn’t this going faster?!?” | Published verbatim; Jolene to correct or confirm | Open |
+| D17 | In-article image placement is not in the sources | Rule: pair before the 2nd section heading (else after ~40% of the text); 3rd image near the end. Jolene to confirm per story | Provisional |
+| D18 | Image choices where the folder offers alternatives: Cultural Immersion crop set (‘… for website’ vs ‘2 …’); Indian men — portrait crop of the Fesenko photo; Running late — desktop banner, not the Insta image; Addiction — banner instead of the portrait original | As listed | Provisional |
+| D19 | Undated stories need an order | Stable editorial order interleaving BTS / BWS / Beyond the Work by series number; replace with publication dates if Jolene has them | Provisional |
+| D20 | Shoot / phone photos without a credit in the filename (IMG_…, DSC_…, 317A…, A83I…) | Shown without credit; filenames ‘Credit JolenePrins’ credited to Jolene Prins. Confirm photographer credits | Open |
+| D21 | List features: Businesspress names only “Jolene P.”; All Around Worlds shows no date | Published as ‘List feature’, with her entry line; no date for All Around Worlds | Provisional |
+| D22 | Gallery: both Tower originals are labelled IN (one is Amsterdam’s Munttoren); all 22 pairs now on Home | Country by subject; all 22 shown in source order 1–22. Jolene may prefer a selection | Provisional |
+| D23 | Excerpted subheads (short lines repeated from the next paragraph) are set as headings, like the article export | Applied across the archive; bold double-quoted lines are pull quotes | Provisional |
+
+### Gaps
+
+| ID | Gap | Impact / next step | Status |
+| --- | --- | --- | --- |
+| G14 | No wide main image for *The other side of the house*, *Why isn’t this going faster?!?* and *(Re)Discovering Pushkar* (only 610 px card banners) | Soft on the large Home slider when these rotate in; supply wide originals | Open |
+| G15 | *Finally going home* (10 unselected candidates, 8 uncredited 1024 px comps) and *Cultural Immersion* (loose options) have no selected inline images | Published without inline figures | Open |
+| G16 | `public/media` is 107 MB (inline images up to 2120 px, 22 gallery pairs) | **4 Dec (performance):** pages now download far less (Home 4.2 → 1.4 MB), but the folder grew to 162 MB because every image has AVIF + WebP sizes. Tracked under G19 | Superseded by G19 |
+| G17 | Search index is rebuilt per build; dynamic freshness after a Studio publish | **4 Dec:** decided — Studio publish triggers a Vercel rebuild that pulls from Neon (D26), so search refreshes with every publish. Deploy hook itself lands in 3A | Planned (3A) |
+| G18 | 27 superseded media files (old gallery crops, unframed clip, unused poster size) moved to `_work/orphaned-media/` (git-ignored) because this session can’t delete | **4 Dec:** the media rebuild moved about 1,600 more there (old fixed-width names). Delete `_work/` when convenient; it is not committed | Open |
+
+## Milestone 2.5 · Speed, image quality, Git and Neon foundation (4 Dec 2026)
+
+### Decisions needed
+
+| ID | Item | What the build does now | Status |
+| --- | --- | --- | --- |
+| D24 | Image quality vs weight | Every image is cut to the sizes it can actually show (up to 2400 px for full-width heroes, 1400 px gallery, 2000 px inline), served as AVIF → WebP → JPEG, colour-corrected to sRGB; the browser picks the smallest that is sharp on that screen. Text-free photos stay visually lossless at AVIF q58 / WebP q80 — Jolene to confirm on a retina screen | Provisional |
+| D25 | Home hero motion on slow connections | The still image paints first; the windmill clip (0.7 MB, or 1.9 MB on large/retina screens) starts only after the page has loaded, and never on Save-Data, 2G/3G or reduced-motion | Provisional |
+| D26 | Where content lives once Neon is connected | Neon becomes the source of truth for content; the site stays fully static. Each Vercel build pulls the **published** snapshot from Neon; drafts never leave the database. Until `DATABASE_URL` is set, builds use the committed `src/content` exactly as today | Provisional |
+| D27 | First import into Neon | `npm run db:push` imports the committed content once and refuses to run again on a non-empty database (protects Studio edits). After that, edit content in the Studio (3A), not in the JSON files | Provisional |
+| D28 | Where media is hosted | Kept in the repo under `/media` for now; every URL goes through `PUBLIC_MEDIA_BASE_URL`, so moving it to Vercel Blob or a CDN is a setting plus an upload, no code change | Open (decide by launch) |
+
+### Gaps
+
+| ID | Gap | Impact / next step | Status |
+| --- | --- | --- | --- |
+| G19 | `public/media` is 162 MB (AVIF 57 MB, WebP 79 MB, JPEG 28 MB, MP4 2.5 MB) — fine for GitHub (largest file < 3 MB) but makes clones and deploys slow and grows with every re-encode | Move media to Vercel Blob / a CDN at launch (D28); until then commit as-is | Open |
+| G20 | Git, GitHub, Vercel and Neon accounts are not connected yet | Aditya to create the repo, import it in Vercel, create the Neon project and set `DATABASE_URL` (README → “Git, Vercel and Neon”) | Open |
+| G21 | New packages (`@neondatabase/serverless`, `@electric-sql/pglite`) are in `package.json` / `package-lock.json` but not installed on the Mac | Run `npm install` once on the Mac before `npm run dev` | Open |
+| G22 | Neon path tested against an in-process Postgres (PGlite), not a live Neon database | 8/8 round-trip checks pass; re-run `npm run db:migrate && npm run db:push && npm run build` against Neon once it exists | Open |
+| G23 | Studio publish → rebuild needs a Vercel deploy hook and owner login | Part of 3A | Planned (3A) |
+| G24 | Performance measured with Lighthouse in the sandbox (simulated Moto G / desktop), not on a real phone or the live host | Re-measure on the Vercel preview URL (PageSpeed Insights) after the first deploy | Open |
+

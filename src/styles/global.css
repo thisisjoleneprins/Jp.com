@@ -1,0 +1,96 @@
+/* Jolene Prins · design tokens from the Quick Style Guide (Design/Styleguide/Unknown.pdf)
+   Helvetica Now is licensed and not available in the sources: we fall back explicitly to
+   Helvetica Neue / Helvetica / Arial (see docs/review-notes.md). */
+:root {
+  --black: #140404;
+  --white: #ffffff;
+  --sand: #f5efeb;          /* third swatch in the style guide (mislabelled "Black") – author panel */
+  --grey: #6b6464;
+  --line: rgba(20, 4, 4, 0.18);
+  --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --sans: 'Helvetica Now Text', 'Helvetica Now Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* Display 1: 140/110%, Display 2: 120/110% at 1440px; scale fluidly below */
+  --display-1: clamp(3rem, 1.2rem + 8.6vw, 8.75rem);
+  --display-2: clamp(2.6rem, 1.3rem + 7vw, 7.5rem);
+  --headline-1: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);   /* Playfair 40 / 120% */
+  --headline-2: clamp(1.9rem, 1.1rem + 2.9vw, 3.5rem);    /* Helvetica 56 / 110% */
+  --headline-4: clamp(1.4rem, 1rem + 1.2vw, 2rem);        /* Helvetica 32 / 47px */
+  --body-l: 1.125rem; --body-l-lh: 1.625rem;               /* 18/26 */
+  --body-m: 1rem; --body-m-lh: 1.5rem;                     /* 16/24 */
+  --body-s: 0.875rem; --body-s-lh: 1.3125rem;              /* 14/21 */
+
+  --gutter: clamp(1.25rem, 0.4rem + 7.6vw, 7.5rem);        /* 120px at 1440 */
+  --max: 90rem;
+  --text-col: 44.5rem;                                     /* ~712px reading column */
+  --header-h: 5.5rem;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1rem); }
+body {
+  margin: 0; color: var(--black); background: var(--white);
+  font-family: var(--sans); font-size: var(--body-m); line-height: var(--body-m-lh);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img, video { display: block; max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+h1, h2, h3, h4, p, ul, figure, blockquote { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--black); color: var(--white); padding: .75rem 1rem; }
+.skip-link:focus { top: 1rem; }
+
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.text-col { max-width: var(--text-col); margin-inline: auto; }
+
+/* Type roles */
+.display-1, .display-2, .serif-h { font-family: var(--serif); font-weight: 700; letter-spacing: -0.01em; }
+.display-1 { font-size: var(--display-1); line-height: 1.1; overflow-wrap: break-word; hyphens: manual; }
+.display-2 { font-size: var(--display-2); line-height: 1.1; overflow-wrap: break-word; hyphens: manual; }
+.headline-1 { font-family: var(--serif); font-weight: 700; font-size: var(--headline-1); line-height: 1.2; }
+.headline-2 { font-family: var(--sans); font-weight: 400; font-size: var(--headline-2); line-height: 1.1; letter-spacing: -0.01em; }
+.headline-4 { font-family: var(--sans); font-weight: 400; font-size: var(--headline-4); line-height: 1.3; }
+.body-l { font-size: var(--body-l); line-height: var(--body-l-lh); }
+.body-s { font-size: var(--body-s); line-height: var(--body-s-lh); }
+.label { font-family: var(--sans); font-weight: 700; font-size: var(--body-s); line-height: 1.2857; text-transform: uppercase; letter-spacing: 0.01em; }
+
+.prose > * + * { margin-top: 1.625rem; }
+.prose p { font-size: var(--body-l); line-height: var(--body-l-lh); }
+
+/* Buttons: pill, bold uppercase 14/18 — invert on hover/focus (Interactive Elements Guide) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.75rem; padding: .75rem 1.5rem; border-radius: 999px; border: 1.5px solid var(--black);
+  font: 700 var(--body-s)/1.2857 var(--sans); text-transform: uppercase; text-decoration: none; cursor: pointer;
+  background: var(--black); color: var(--white);
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.btn:hover, .btn:focus-visible { background: var(--white); color: var(--black); }
+.btn--light { background: var(--white); color: var(--black); border-color: var(--white); }
+.btn--light:hover, .btn--light:focus-visible { background: var(--black); color: var(--white); border-color: var(--black); }
+
+/* Text links: underline appears on hover/focus, arrow nudges right */
+.text-link { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; background: none; border: 0; padding: 0; cursor: pointer; }
+.text-link:hover, .text-link:focus-visible { text-decoration-thickness: 2px; }
+.arrow-link { display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; }
+.arrow-link .arrow { transition: transform .25s var(--ease); }
+.arrow-link:hover .arrow, .arrow-link:focus-visible .arrow { transform: translateX(.375rem); }
+.headline-link { text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .3s var(--ease); }
+.headline-link:hover, .headline-link:focus-visible, a:hover .headline-link, a:focus-visible .headline-link { background-size: 100% 1px; }
+
+.section { padding-block: clamp(4rem, 2rem + 6vw, 8.5rem); }
+.full-bleed img { width: 100%; }
+.cover { position: relative; overflow: hidden; }
+.cover > img, .cover > picture > img, .cover > video { width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

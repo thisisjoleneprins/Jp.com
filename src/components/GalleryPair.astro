@@ -1,0 +1,76 @@
+---
+import Picture from './Picture.astro';
+import { getAsset } from '../lib/content';
+import type { GalleryPair } from '../lib/schema';
+interface Props { pair: GalleryPair }
+const { pair } = Astro.props;
+const credits = [...new Set([getAsset(pair.india).credit, getAsset(pair.netherlands).credit].filter(Boolean))];
+const ia = getAsset(pair.india);
+const ratio = +(ia.width / ia.height).toFixed(3); // both images share this crop (see scripts/assets.config.json)
+---
+<figure class="gpair" style={`--r:${ratio}`} data-pair={pair.id} data-alt-in={getAsset(pair.india).alt} data-alt-nl={getAsset(pair.netherlands).alt}>
+  <button class="gpair__toggle" type="button" aria-pressed="false"
+    aria-label={`${pair.subject}: show the same scene in the Netherlands`}
+    data-label-in={`${pair.subject}: show the same scene in the Netherlands`}
+    data-label-nl={`${pair.subject}: show the same scene in India`}>
+    <span class="gpair__frame">
+      <span class="gpair__img gpair__img--in"><Picture id={pair.india} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" /></span>
+      <span class="gpair__img gpair__img--nl"><Picture id={pair.netherlands} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" deferred /></span>
+    </span>
+    <span class="gpair__state label" aria-hidden="true"><span class="gpair__state-in">India</span><span class="gpair__state-nl">The Netherlands</span></span>
+  </button>
+  <figcaption class="gpair__caption body-s">
+    <span class="gpair__live visually-hidden" aria-live="polite">{getAsset(pair.india).alt}</span>
+    {credits.length > 0 && <span class="gpair__credit">Images: {credits.join(' · ')}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .gpair { margin: 0; flex: var(--r) 1 calc(var(--r) * 13rem); min-width: 0; }
+  .gpair__toggle { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; text-align: left; }
+  .gpair__frame { display: grid; aspect-ratio: var(--r); overflow: hidden; background: var(--sand); }
+  .gpair__img { grid-area: 1 / 1; transition: opacity .45s var(--ease); }
+  .gpair__img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .gpair__img--nl { opacity: 0; }
+  .gpair__toggle[aria-pressed='true'] .gpair__img--nl { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .gpair__toggle:hover .gpair__img--nl { opacity: 1; }
+    .gpair__toggle:hover .gpair__state-in { display: none; }
+    .gpair__toggle:hover .gpair__state-nl { display: inline; }
+  }
+  .gpair__toggle:focus-visible { outline: 3px solid var(--black); outline-offset: 4px; }
+  .gpair__state { position: absolute; left: .75rem; bottom: .75rem; background: var(--white); color: var(--black); padding: .35rem .7rem; border-radius: 999px; font-size: .75rem; }
+  .gpair__state-nl { display: none; }
+  .gpair__toggle[aria-pressed='true'] .gpair__state-in { display: none; }
+  .gpair__toggle[aria-pressed='true'] .gpair__state-nl { display: inline; }
+  .gpair__caption { display: grid; gap: .15rem; margin-top: .6rem; color: var(--grey); }
+  .gpair__live { color: var(--black); }
+</style>
+
+<script>
+  // The Netherlands counterpart is fetched only when a pair nears the viewport after page load,
+  // or immediately on hover/focus/touch — it never competes with the first paint.
+  const reveal = (fig: Element) => fig.querySelectorAll<HTMLElement>('.gpair__img--nl [data-srcset], .gpair__img--nl [data-src]').forEach((el) => {
+    if (el.dataset.srcset) { el.setAttribute('srcset', el.dataset.srcset); el.removeAttribute('data-srcset'); }
+    if (el.dataset.src) { el.setAttribute('src', el.dataset.src); el.removeAttribute('data-src'); }
+  });
+  const pairs = document.querySelectorAll<HTMLElement>('.gpair');
+  pairs.forEach((fig) => ['pointerenter', 'focusin', 'touchstart'].forEach((ev) => fig.addEventListener(ev, () => reveal(fig), { once: true, passive: true })));
+  const watch = () => {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '200px 0px' });
+    pairs.forEach((p) => io.observe(p));
+  };
+  document.readyState === 'complete' ? watch() : addEventListener('load', watch, { once: true });
+
+  document.querySelectorAll<HTMLElement>('.gpair').forEach((fig) => {
+    const btn = fig.querySelector<HTMLButtonElement>('.gpair__toggle')!;
+    const live = fig.querySelector<HTMLElement>('.gpair__live')!;
+    btn.addEventListener('click', () => {
+      reveal(fig);
+      const nl = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(nl));
+      btn.setAttribute('aria-label', (nl ? btn.dataset.labelNl : btn.dataset.labelIn) ?? '');
+      live.textContent = (nl ? fig.dataset.altNl : fig.dataset.altIn) ?? '';
+    });
+  });
+</script>

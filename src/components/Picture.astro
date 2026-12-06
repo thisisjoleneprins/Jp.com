@@ -1,0 +1,36 @@
+---
+import { getAsset } from '../lib/content';
+import { mediaUrl, srcset } from '../lib/media';
+
+interface Props {
+  id: string;
+  sizes?: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  /** Override alt, e.g. '' when the image is purely decorative in context. */
+  alt?: string;
+  ariaHidden?: boolean;
+  position?: string;
+  /** Render the sources as data-* attributes; a script swaps them in later (deferred images). */
+  deferred?: boolean;
+}
+const { id, sizes = '100vw', class: cls, loading = 'lazy', fetchpriority, alt, ariaHidden, position, deferred = false } = Astro.props;
+const a = getAsset(id);
+const attr = (name: string) => (deferred ? `data-${name}` : name);
+---
+<picture class={cls} aria-hidden={ariaHidden ? 'true' : undefined} style={a.color ? `background-color:${a.color}` : undefined}>
+  {a.sources.avif && <source type="image/avif" {...{ [attr('srcset')]: srcset(a, 'avif') }} sizes={sizes} />}
+  {a.sources.webp && <source type="image/webp" {...{ [attr('srcset')]: srcset(a, 'webp') }} sizes={sizes} />}
+  <img
+    {...{ [attr('src')]: mediaUrl(a.src), [attr('srcset')]: srcset(a, 'jpg') }}
+    sizes={sizes}
+    width={a.width}
+    height={a.height}
+    alt={alt ?? a.alt}
+    loading={deferred ? undefined : loading}
+    decoding="async"
+    fetchpriority={fetchpriority}
+    style={position ? `object-position:${position}` : undefined}
+  />
+</picture>

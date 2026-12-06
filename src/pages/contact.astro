@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPage } from '../lib/content';
+const page = getPage('contact');
+---
+<BaseLayout title={page.title} description={page.metaDescription}>
+  <header class="wrap contact-head">
+    <h1 class="display-1">{page.title}</h1>
+    <div class="contact-intro body-l">{page.intro.map((p) => <p>{p}</p>)}</div>
+  </header>
+  <section class="wrap contact-options" aria-label="Ways to get in touch">
+    {page.options.map((o) => (
+      <article class="contact-option" id={o.id} aria-labelledby={`opt-${o.id}`}>
+        <h2 id={`opt-${o.id}`} class="headline-4">{o.title}</h2>
+        <p class="body-l">{o.text}</p>
+        <a class="text-link contact-option__email body-l" href={`mailto:${o.email}`}>{o.email}</a>
+      </article>
+    ))}
+  </section>
+</BaseLayout>
+<style>
+  .contact-head { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2.5rem, 5vw, 4rem); }
+  .contact-intro { max-width: 40rem; display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .contact-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3.5rem); padding-bottom: clamp(4rem, 8vw, 8rem); }
+  .contact-option { display: grid; gap: 1rem; align-content: start; padding-top: 1.5rem; border-top: 1.5px solid var(--black); }
+  .contact-option:target { outline: 2px solid var(--black); outline-offset: 1rem; }
+  .contact-option__email { overflow-wrap: anywhere; }
+  @media (max-width: 56rem) { .contact-options { grid-template-columns: 1fr; } }
+</style>

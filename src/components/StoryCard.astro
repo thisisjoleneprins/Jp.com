@@ -1,0 +1,39 @@
+---
+import Picture from './Picture.astro';
+import { getCollectionLabel } from '../lib/content';
+import type { Story } from '../lib/schema';
+interface Props { story: Story; index: number; feature?: boolean; headingLevel?: 'h2' | 'h3' }
+const { story, index, feature = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const num = String(index + 1).padStart(2, '0');
+---
+<article class:list={['story-card', { 'story-card--feature': feature }]} data-story-id={story.id} data-collection={story.collection}>
+  <a class="story-card__link" href={`/blog/${story.slug}`}>
+    <div class="story-card__media">
+      <Picture id={story.cardImage && !feature ? story.cardImage : story.mainImage} sizes={feature ? '(min-width: 48rem) 58vw, 100vw' : '(min-width: 48rem) 42vw, 100vw'} />
+    </div>
+    <div class="story-card__body">
+      <p class="story-card__meta label"><span>{num}</span><span>{getCollectionLabel(story.collection)}</span></p>
+      <H class:list={[feature ? 'headline-2' : 'headline-4', 'story-card__title']}><span class="headline-link">{story.title}</span></H>
+      <p class="story-card__excerpt">{story.excerpt}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .story-card__link { display: grid; gap: 1rem; text-decoration: none; height: 100%; }
+  .story-card__media { overflow: hidden; aspect-ratio: 16 / 9; background: var(--sand); }
+  .story-card__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+  .story-card__link:hover .story-card__media :global(img), .story-card__link:focus-visible .story-card__media :global(img) { transform: scale(1.03); }
+  .story-card__meta { display: flex; justify-content: space-between; gap: 1rem; font-size: .75rem; }
+  .story-card__title { margin-top: .5rem; }
+  .story-card__excerpt { margin-top: .5rem; max-width: 34rem; }
+  .story-card--feature .story-card__link { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.5rem); align-items: start; }
+  .story-card--feature .story-card__media { aspect-ratio: 4 / 3; }
+  .story-card--feature .story-card__title { margin-top: 1.5rem; }
+  .story-card--feature .story-card__excerpt { margin-top: 1.5rem; }
+  @media (max-width: 47.99rem) {
+    .story-card--feature .story-card__link { grid-template-columns: 1fr; }
+    .story-card--feature .story-card__title { margin-top: .5rem; }
+  }
+</style>
