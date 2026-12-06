@@ -17,8 +17,13 @@ await migrate(db);
 ok('migrations re-run idempotently', (await migrate(db)).length > 0 && (await db.query('SELECT count(*)::int n FROM schema_migrations'))[0].n === 1);
 const docs = await push(db);
 ok('import', docs.length > 0, `${docs.length} documents`);
+await push(db);
+const [{ r }] = await db.query('SELECT count(*)::int AS r FROM content_revisions');
+ok('re-import is idempotent', r === docs.length, `${r} revisions after two imports`);
+await db.query(`UPDATE content_documents SET updated_by = 'studio' WHERE kind = 'page' AND id = 'home'`);
 let refused = false; try { await push(db); } catch { refused = true; }
-ok('second import refused without --force', refused);
+ok('import refused once the Studio has edited content', refused);
+await db.query(`UPDATE content_documents SET updated_by = 'import' WHERE kind = 'page' AND id = 'home'`);
 const out = mkdtempSync(join(tmpdir(), 'jp-pull-'));
 await pull(db, out);
 const before = readContent('src/content'); const after = readContent(out);

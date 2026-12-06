@@ -85,9 +85,30 @@ Status: **Open** (waiting on Jolene/owner), **Provisional** (built one way, need
 | ID | Gap | Impact / next step | Status |
 | --- | --- | --- | --- |
 | G19 | `public/media` is 162 MB (AVIF 57 MB, WebP 79 MB, JPEG 28 MB, MP4 2.5 MB) — fine for GitHub (largest file < 3 MB) but makes clones and deploys slow and grows with every re-encode | Move media to Vercel Blob / a CDN at launch (D28); until then commit as-is | Open |
-| G20 | Git, GitHub, Vercel and Neon accounts are not connected yet | Aditya to create the repo, import it in Vercel, create the Neon project and set `DATABASE_URL` (README → “Git, Vercel and Neon”) | Open |
-| G21 | New packages (`@neondatabase/serverless`, `@electric-sql/pglite`) are in `package.json` / `package-lock.json` but not installed on the Mac | Run `npm install` once on the Mac before `npm run dev` | Open |
-| G22 | Neon path tested against an in-process Postgres (PGlite), not a live Neon database | 8/8 round-trip checks pass; re-run `npm run db:migrate && npm run db:push && npm run build` against Neon once it exists | Open |
+| G20 | Git, GitHub, Vercel and Neon accounts are not connected yet | **6 Dec:** GitHub (`thisisjoleneprins/Jp.com`, `staging`) and Neon (`divine-mountain-77510283`) connected; Vercel still to import the repo and set `DATABASE_URL` → G25 | Partly resolved |
+| G21 | New packages (`@neondatabase/serverless`, `@electric-sql/pglite`) are in `package.json` / `package-lock.json` but not installed on the Mac | **6 Dec:** `scripts/neon-setup.sh` ran `npm ci` on the Mac | Resolved |
+| G22 | Neon path tested against an in-process Postgres (PGlite), not a live Neon database | **6 Dec:** run against live Neon — migrate, import, `db:verify`, build pulled from Neon, site smoke test; output in `docs/neon-verification.md` | Resolved |
 | G23 | Studio publish → rebuild needs a Vercel deploy hook and owner login | Part of 3A | Planned (3A) |
 | G24 | Performance measured with Lighthouse in the sandbox (simulated Moto G / desktop), not on a real phone or the live host | Re-measure on the Vercel preview URL (PageSpeed Insights) after the first deploy | Open |
+
+## Milestone 2.6 · Git and Neon connected (6 Dec 2026)
+
+### Decisions needed
+
+| ID | Item | What the build does now | Status |
+| --- | --- | --- | --- |
+| D29 | Branches | Work is committed to `staging`; `main` is updated when a milestone is approved. Vercel production should follow `main`, previews `staging` | Provisional |
+| D30 | `src/content` after the move to Neon | Kept in Git as the last published snapshot (a fallback build source); the two unpublished media entries (Alfrik, India Insight Festival) were removed from the files and live only in Neon | Provisional |
+| D31 | Media files stay in Git / Vercel, not in Neon | Postgres holds text and the asset registry (paths, sizes, alt text, credits); the image and video files stay as hashed files served from the CDN with year-long caching. Moving them to object storage later is the `PUBLIC_MEDIA_BASE_URL` switch (D28) | Provisional |
+| D32 | Neon agent tooling | `neon init -y` wrote `neon.ts` (Neon Auth off, 7-day expiry for new non-default branches; no secrets — committed) and `.neon` (project ids; git-ignored by Neon). It also installed the Neon plugin for Claude Code, Claude Desktop, Codex and VS Code, and Neon skills + MCP for GitHub Copilot CLI, at user level on the Mac (outside the repo). Packages `@neon/config` and `@neon/env` were added for `neon.ts` | Provisional |
+
+### Gaps
+
+| ID | Gap | Impact / next step | Status |
+| --- | --- | --- | --- |
+| G25 | Vercel project not yet created for this repo | Import `thisisjoleneprins/Jp.com`, set `DATABASE_URL`, production branch `main`; then re-measure speed on the live URL (G24) | Open |
+| G26 | Neon and GitHub are unreachable from Claude's sandbox (network allowlist) | Neon commands, sign-in and pushes run on the Mac (`scripts/neon-setup.sh`, `scripts/neon-finish.sh`); Claude prepares and tests offline | Open |
+| G27 | `neon init` minted an account-wide Neon API key for the GitHub Copilot CLI MCP config (`~/.copilot/mcp-config.json`, key id 3616980) | Not used by the website. Revoke in Neon → Account → API keys (or `npx neon@latest api-keys revoke 3616980`) unless Copilot CLI should reach Neon | Open (action: Aditya) |
+| G28 | A personal Neon API key (`napi_4fsp…`) was typed into a command and shared in chat during setup | It was never stored or used, but must be revoked in Neon → Account → API keys, and cleared from `~/.zsh_history` | Open (action: Aditya) |
+| G29 | First import took several minutes (≈490 sequential requests India → Frankfurt) | Import rewritten as one atomic statement (2 round trips) and made safe to re-run until the Studio edits content; tested offline 9/9. The database region (eu-central-1) suits Jolene's audience in the Netherlands | Resolved |
 

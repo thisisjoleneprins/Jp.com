@@ -7,3 +7,6 @@ _work/
 !.env.example
 staging/
 .vercel
+__pycache__/
+*.pyc
+.neon

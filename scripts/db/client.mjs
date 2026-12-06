@@ -5,8 +5,16 @@ export function splitSql(text) {
   return text.split(/;\s*(?:\n|$)/).map((s) => s.replace(/^\s*--.*$/gm, '').trim()).filter(Boolean);
 }
 
-export async function connect(url = process.env.DATABASE_URL) {
-  if (!url) throw new Error('DATABASE_URL is not set');
+/** The connection string: DATABASE_URL, else whichever Postgres URL `neon deploy` wrote (pooled host preferred). */
+export function databaseUrl(env = process.env) {
+  if (env.DATABASE_URL) return env.DATABASE_URL;
+  const urls = Object.entries(env).filter(([, v]) => /^postgres(ql)?:\/\//.test(v ?? ''));
+  const pooled = urls.find(([k, v]) => !/UNPOOLED|DIRECT/i.test(k) && /-pooler\./.test(v));
+  return (pooled ?? urls.find(([k]) => !/UNPOOLED|DIRECT/i.test(k)) ?? urls[0])?.[1];
+}
+
+export async function connect(url = databaseUrl()) {
+  if (!url) throw new Error('No database URL: set DATABASE_URL (or run `neon deploy`, which writes it to .env / .env.local)');
   if (url.startsWith('pglite:')) {
     const { PGlite } = await import('@electric-sql/pglite');
     const db = new PGlite(url === 'pglite:memory' ? undefined : url.slice('pglite:'.length));

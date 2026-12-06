@@ -3,7 +3,7 @@
 // Drafts never leave the database. With --if-configured it is a no-op when DATABASE_URL is unset, so local
 // builds keep using the committed files. Refuses to write an empty snapshot.
 // Usage: DATABASE_URL=… node scripts/db/pull.mjs [--if-configured] [--out <dir>]
-import { connect } from './client.mjs';
+import { connect, databaseUrl } from './client.mjs';
 import { writeSnapshot } from './documents.mjs';
 
 export async function pull(db, dir = 'src/content') {
@@ -14,7 +14,7 @@ export async function pull(db, dir = 'src/content') {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  if (!process.env.DATABASE_URL && process.argv.includes('--if-configured')) {
+  if (!databaseUrl() && process.argv.includes('--if-configured')) {
     console.log('content: DATABASE_URL not set — using committed src/content'); process.exit(0);
   }
   const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'src/content';

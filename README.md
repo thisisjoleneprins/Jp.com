@@ -80,27 +80,25 @@ The site is static. Neon is where content will live once the Studio (milestone 3
 and publishes in Neon, and every Vercel build pulls the **published** snapshot into `src/content` before building.
 Without `DATABASE_URL` nothing changes — builds use the committed files.
 
-```bash
-# 1. Git → GitHub (once)
-git init && git add -A && git commit -m "Review build" && git branch -M main
-git remote add origin https://github.com/<you>/joleneprins.com.git && git push -u origin main
-#    .env, node_modules, dist, staging/ and _work/ are git-ignored.
+Current setup: GitHub `thisisjoleneprins/Jp.com` (work goes to `staging`, then `main`); Neon project
+`divine-mountain-77510283`, branch `production`. It was connected once with `bash scripts/neon-setup.sh` (Neon sign-in,
+`neon init`, `neon deploy`, migrate, import, verify, build, smoke test, commit). Result: `docs/neon-verification.md`.
 
-# 2. Vercel: "Add New → Project", import the repo. Framework Astro; vercel.json sets build + caching.
+`neon deploy` writes the connection string (`DATABASE_URL`) to `.env.local` (or `.env`); every script reads both, and
+both are git-ignored. On a new machine: `npx neon@latest login`, then `npx neon@latest env pull`.
 
-# 3. Neon: create a project, copy the *pooled* connection string, then locally:
-cp .env.example .env            # paste it as DATABASE_URL=…
-npm run db:migrate              # creates content_documents, content_revisions
-npm run db:push                 # one-time import of src/content (refuses if the database already has content)
-npm run build                   # now pulls from Neon: "content: pulled published snapshot from neon …"
-#    Then add DATABASE_URL to Vercel → Settings → Environment Variables (Production + Preview) and redeploy.
-```
+For Vercel: import the repo, add `DATABASE_URL` (Neon → Connect → pooled string) under Settings → Environment
+Variables for Production and Preview, and deploy. `vercel.json` already sets the build and caching.
+
+`src/content` is now the **last published snapshot**: a build without `DATABASE_URL` still works from it, but edits
+belong in Neon (the Studio, 3A). The two unpublished media entries live only in Neon.
 
 | Command | What it does |
 | --- | --- |
 | `npm run db:migrate` | Applies `db/migrations/*.sql` once each (safe to re-run) |
 | `npm run db:push` | First import of committed content into Neon (`--dry-run` to preview) |
 | `npm run db:pull` | Writes the published snapshot into `src/content` (keeps key order; drafts excluded) |
+| `npm run db:verify` | Live check against Neon: connection, schema, content counts, write → publish → read → delete |
 | `npm run db:test` | Offline round-trip test on an in-process Postgres (no Neon account needed) |
 
 Tables: `content_documents` (one row per story, page, settings, author, gallery pair, media entry, asset — `draft`
