@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "_work"],
+  "exclude": ["dist", "_work", ".data", ".vercel", "staging"],
   "compilerOptions": { "resolveJsonModule": true }
 }

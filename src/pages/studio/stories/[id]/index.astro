@@ -1,0 +1,328 @@
+---
+import StudioLayout from '../../../../layouts/StudioLayout.astro';
+import { guardPage } from '../../../../lib/server/auth';
+import { getStoryDoc, collections } from '../../../../lib/server/studio-stories';
+import { getImageAssets } from '../../../../lib/content';
+import { pick } from '../../../../lib/media';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const doc = await getStoryDoc(Astro.params.id ?? '');
+if (!doc) { Astro.response.status = 404; }
+const images = getImageAssets().map((a) => ({ id: a.id, alt: a.alt, credit: a.credit ?? '', w: a.width, h: a.height, color: a.color ?? '#ddd',
+  thumb: a.sources.webp ? pick(a, 'webp', 320) : pick(a, 'jpg', 320) }));
+const data = doc && { doc, images, collections: collections(), created: Astro.url.searchParams.has('created') };
+// Safe embedding of JSON inside <script type="application/json">.
+const embedded = JSON.stringify(data ?? null).replace(/</g, '\\u003c');
+---
+<StudioLayout title={doc ? (doc.draft.title || 'Untitled') : 'Not found'} owner={owner} wide>
+  <p><a href="/studio/stories">← Stories</a></p>
+  {!doc ? (
+    <div class="notice notice--error"><h1>Story not found</h1><p>It may have been removed. <a href="/studio/stories">Back to stories</a>.</p></div>
+  ) : (
+    <div class="editor" id="editor">
+      <div class="editor__top">
+        <div>
+          <p class="editor__url">/blog/{doc.draft.slug}</p>
+          <h1 id="heading">{doc.draft.title || 'Untitled'}</h1>
+        </div>
+        <div class="editor__state"><span id="status-badge" class="badge"></span> <span id="save-state" class="editor__saved" aria-live="polite"></span></div>
+      </div>
+
+      <div id="message" class="editor__message" role="status" aria-live="polite"></div>
+
+      <div class="editor__grid">
+        <form id="form" class="editor__main" novalidate>
+          <div class="field" data-field="title"><label for="f-title">Title</label><input id="f-title" name="title" type="text" maxlength="200" required /><p class="field__error"></p></div>
+          <div class="field" data-field="subtitle"><label for="f-subtitle">Subtitle <span class="field__hint">(optional)</span></label><input id="f-subtitle" name="subtitle" type="text" maxlength="300" /><p class="field__error"></p></div>
+          <div class="field" data-field="excerpt"><label for="f-excerpt">Excerpt</label><p class="field__hint" id="h-excerpt">One or two sentences, shown on story cards and in search.</p><textarea id="f-excerpt" name="excerpt" rows="3" maxlength="600" aria-describedby="h-excerpt"></textarea><p class="field__error"></p></div>
+          <div class="field" data-field="body">
+            <span class="field__label" id="body-label">Story</span>
+            <p class="field__hint">Paragraphs, headings, pull quotes and lists. Photo blocks from the original article are kept as they are (editing them arrives in the next Studio update).</p>
+            <div id="blocks" class="blocks" aria-labelledby="body-label"></div>
+            <div class="blocks__add" role="group" aria-label="Add a block">
+              <span class="field__hint">Add:</span>
+              <button type="button" class="btn btn--small" data-add="paragraph">Paragraph</button>
+              <button type="button" class="btn btn--small" data-add="heading">Heading</button>
+              <button type="button" class="btn btn--small" data-add="quote">Pull quote</button>
+              <button type="button" class="btn btn--small" data-add="list">List</button>
+            </div>
+            <p class="field__error"></p>
+          </div>
+        </form>
+
+        <aside class="editor__side">
+          <div class="panel">
+            <button type="button" class="btn" id="btn-save">Save draft</button>
+            <button type="button" class="btn" id="btn-preview">Preview</button>
+            <button type="button" class="btn btn--primary" id="btn-publish">Publish</button>
+            <button type="button" class="btn btn--danger" id="btn-unpublish" hidden>Unpublish</button>
+            <p class="field__hint" id="live-link"></p>
+          </div>
+          <div class="panel">
+            <div class="field" data-field="collection"><label for="f-collection">Collection</label><select id="f-collection" name="collection"></select><p class="field__error"></p></div>
+          </div>
+          <div class="panel">
+            <div class="field" data-field="mainImage"><span class="field__label">Main image</span><p class="field__hint">Used for the article banner and cards.</p><div class="picker" data-for="mainImage"></div><p class="field__error"></p></div>
+            <div class="field" data-field="cardImage"><span class="field__label">Card image <span class="field__hint">(optional)</span></span><div class="picker" data-for="cardImage"></div><p class="field__error"></p></div>
+            <div class="field" data-field="portraitImage"><span class="field__label">Portrait image <span class="field__hint">(optional)</span></span><p class="field__hint">When set, the article opens with this portrait beside the title.</p><div class="picker" data-for="portraitImage"></div><p class="field__error"></p></div>
+          </div>
+        </aside>
+      </div>
+
+      <dialog id="library" class="library" aria-labelledby="library-title">
+        <form method="dialog" class="library__head">
+          <h2 id="library-title">Choose an image</h2>
+          <input id="library-search" type="search" placeholder="Search by description or file name" aria-label="Search images" />
+          <button class="btn btn--small" value="cancel">Close</button>
+        </form>
+        <div id="library-grid" class="library__grid"></div>
+      </dialog>
+      <script type="application/json" id="studio-data" set:html={embedded}></script>
+    </div>
+  )}
+</StudioLayout>
+
+<script>
+  type Block = { type: string; text?: string; items?: string[]; layout?: string; images?: string[] };
+  const raw = document.getElementById('studio-data');
+  if (raw) {
+    const data = JSON.parse(raw.textContent || 'null');
+    const { doc, images, collections } = data as { doc: any; images: any[]; collections: { key: string; label: string }[] };
+    const byId = new Map(images.map((i: any) => [i.id, i]));
+    const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
+    const form = $('#form') as HTMLFormElement;
+    const msg = $('#message');
+    let version: number = doc.version;
+    let state = { isPublished: doc.isPublished, publishedVersion: doc.publishedVersion as number | null };
+    let dirty = false, busy = false;
+    let images_: Record<string, string> = { mainImage: doc.draft.mainImage || '', cardImage: doc.draft.cardImage || '', portraitImage: doc.draft.portraitImage || '' };
+    let blocks: Block[] = structuredClone(doc.draft.body ?? []);
+
+    // ---------- fields
+    (form.elements.namedItem('title') as HTMLInputElement).value = doc.draft.title ?? '';
+    (form.elements.namedItem('subtitle') as HTMLInputElement).value = doc.draft.subtitle ?? '';
+    (form.elements.namedItem('excerpt') as HTMLTextAreaElement).value = doc.draft.excerpt ?? '';
+    const sel = $('#f-collection') as HTMLSelectElement;
+    for (const c of collections) sel.add(new Option(c.label, c.key, false, c.key === doc.draft.collection));
+    form.addEventListener('input', () => markDirty());
+    sel.addEventListener('change', () => markDirty());
+    (form.elements.namedItem('title') as HTMLInputElement).addEventListener('input', (e) => { $('#heading').textContent = (e.target as HTMLInputElement).value || 'Untitled'; });
+
+    // ---------- blocks
+    const LABEL: Record<string, string> = { paragraph: 'Paragraph', heading: 'Heading', quote: 'Pull quote', list: 'List', notes: 'Notes', figure: 'Photos' };
+    const blocksEl = $('#blocks');
+    function renderBlocks() {
+      blocksEl.replaceChildren(...blocks.map((b, i) => {
+        const el = document.createElement('div'); el.className = `blk blk--${b.type}`;
+        const head = document.createElement('div'); head.className = 'blk__head';
+        head.innerHTML = `<span class="blk__type">${LABEL[b.type] ?? b.type}</span>`;
+        const tools = document.createElement('span'); tools.className = 'blk__tools';
+        for (const [act, label, dis] of [['up', '↑', i === 0], ['down', '↓', i === blocks.length - 1], ['remove', 'Remove', false]] as const) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn--small'; btn.textContent = label; btn.disabled = dis as boolean;
+          btn.setAttribute('aria-label', `${act === 'remove' ? 'Remove' : act === 'up' ? 'Move up' : 'Move down'}: ${LABEL[b.type]} ${i + 1}`);
+          btn.onclick = () => {
+            if (act === 'remove') { if (hasText(b) && !confirm('Remove this block?')) return; blocks.splice(i, 1); }
+            else { const j = act === 'up' ? i - 1 : i + 1; [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; }
+            markDirty(); renderBlocks();
+          };
+          tools.append(btn);
+        }
+        head.append(tools); el.append(head);
+        if (b.type === 'figure') {
+          const row = document.createElement('div'); row.className = 'blk__figure';
+          for (const id of b.images ?? []) { const a = byId.get(id); const img = document.createElement('img'); img.src = a?.thumb ?? ''; img.alt = a?.alt ?? id; img.loading = 'lazy'; row.append(img); }
+          el.append(row);
+        } else {
+          const ta = document.createElement('textarea'); ta.rows = b.type === 'heading' ? 1 : Math.min(12, Math.max(3, Math.ceil(((b.text ?? b.items?.join('\n') ?? '').length) / 90)));
+          ta.setAttribute('aria-label', `${LABEL[b.type]} ${i + 1}`);
+          const multi = b.type === 'list' || b.type === 'notes';
+          ta.value = multi ? (b.items ?? []).join('\n') : b.text ?? '';
+          if (multi) ta.placeholder = 'One item per line';
+          ta.oninput = () => { if (multi) b.items = ta.value.split('\n'); else b.text = ta.value; markDirty(); };
+          el.append(ta);
+        }
+        return el;
+      }));
+    }
+    const hasText = (b: Block) => !!(b.text?.trim() || b.items?.some((x) => x.trim()));
+    document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((btn) => btn.onclick = () => {
+      const type = btn.dataset.add!;
+      blocks.push(type === 'list' ? { type, items: [''] } : { type, text: '' });
+      markDirty(); renderBlocks();
+      (blocksEl.lastElementChild?.querySelector('textarea') as HTMLTextAreaElement | null)?.focus();
+    });
+    renderBlocks();
+
+    // ---------- image pickers + library
+    const library = $('#library') as HTMLDialogElement;
+    const grid = $('#library-grid'); const search = $('#library-search') as HTMLInputElement;
+    let picking = '';
+    function renderPicker(field: string) {
+      const box = document.querySelector(`.picker[data-for=${field}]`)!;
+      const a = byId.get(images_[field]);
+      box.innerHTML = '';
+      if (a) { const img = document.createElement('img'); img.src = a.thumb; img.alt = ''; img.style.aspectRatio = `${a.w}/${a.h}`; img.style.background = a.color; const cap = document.createElement('p'); cap.className = 'field__hint'; cap.textContent = a.alt + (a.credit ? ` · ${a.credit}` : ''); box.append(img, cap); }
+      const choose = document.createElement('button'); choose.type = 'button'; choose.className = 'btn btn--small picker-btn'; choose.textContent = a ? 'Change' : 'Choose image';
+      choose.onclick = () => { picking = field; search.value = ''; renderLibrary(); library.showModal(); search.focus(); };
+      box.append(choose);
+      if (a && field !== 'mainImage') { const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'studio-link'; rm.textContent = 'Remove'; rm.onclick = () => { images_[field] = ''; markDirty(); renderPicker(field); }; box.append(rm); }
+    }
+    function renderLibrary() {
+      const q = search.value.trim().toLowerCase();
+      const list = images.filter((a: any) => !q || a.alt.toLowerCase().includes(q) || a.id.includes(q)).slice(0, 120);
+      grid.replaceChildren(...list.map((a: any) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'library__item'; b.setAttribute('aria-pressed', String(images_[picking] === a.id));
+        b.innerHTML = `<img loading="lazy" alt="" style="aspect-ratio:${a.w}/${a.h};background:${a.color}"><span></span>`;
+        (b.querySelector('img') as HTMLImageElement).src = a.thumb; b.querySelector('span')!.textContent = a.alt;
+        b.onclick = () => { images_[picking] = a.id; markDirty(); renderPicker(picking); library.close(); };
+        return b;
+      }));
+      if (!list.length) grid.innerHTML = '<p class="field__hint">No images match.</p>';
+    }
+    search.oninput = renderLibrary;
+    ['mainImage', 'cardImage', 'portraitImage'].forEach(renderPicker);
+
+    // ---------- status + messages
+    function renderStatus() {
+      const badge = $('#status-badge');
+      const s = !state.isPublished ? 'draft' : state.publishedVersion !== version ? 'changed' : 'published';
+      badge.className = `badge badge--${s}`;
+      badge.textContent = { draft: 'Draft · private', published: 'Published', changed: 'Published · changes not yet live' }[s];
+      $('#btn-unpublish').hidden = !state.isPublished;
+      $('#live-link').innerHTML = state.isPublished ? `Live at <a href="/blog/${doc.draft.slug}" target="_blank" rel="noopener">/blog/${doc.draft.slug} ↗</a>` : 'Not visible on the site.';
+      $('#save-state').textContent = dirty ? 'Unsaved changes' : 'All changes saved';
+    }
+    function markDirty() { dirty = true; clearErrors(); renderStatus(); }
+    function say(kind: 'ok' | 'error' | 'warn' | '', html: string) { msg.className = `editor__message ${kind ? `notice notice--${kind}` : ''}`; msg.innerHTML = html; }
+    function clearErrors() { document.querySelectorAll('.field--invalid').forEach((f) => f.classList.remove('field--invalid')); document.querySelectorAll('.field__error').forEach((e) => (e.textContent = '')); }
+    function showErrors(fields: Record<string, string[]> = {}) {
+      clearErrors();
+      for (const [k, list] of Object.entries(fields)) {
+        const f = document.querySelector(`[data-field=${CSS.escape(k)}]`) ?? document.querySelector('[data-field=body]');
+        f?.classList.add('field--invalid'); const e = f?.querySelector('.field__error'); if (e) e.textContent = list.join(' ');
+      }
+      (document.querySelector('.field--invalid input, .field--invalid textarea, .field--invalid select, .field--invalid button') as HTMLElement | null)?.focus();
+    }
+    window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+    if (data.created) say('ok', 'Draft created. It is private until you publish it.');
+    renderStatus();
+
+    // ---------- server calls
+    function payload() {
+      const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement).value);
+      return { title: v('title'), subtitle: v('subtitle'), excerpt: v('excerpt'), collection: sel.value,
+        mainImage: images_.mainImage, cardImage: images_.cardImage || undefined, portraitImage: images_.portraitImage || undefined,
+        body: blocks.map((b) => (b.type === 'list' || b.type === 'notes' ? { ...b, items: (b.items ?? []).map((x) => x.trim()).filter(Boolean) } : b)) };
+    }
+    async function call(url: string, method: string, body?: unknown) {
+      try {
+        const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+        const json = await res.json().catch(() => ({}));
+        return { status: res.status, json };
+      } catch { return { status: 0, json: { error: 'No connection to the Studio. Check your internet connection and try again — nothing was lost.' } }; }
+    }
+    function handleFailure(r: { status: number; json: any }, action: string): void {
+      if (r.status === 401) return say('error', `Your session has ended. <a href="/studio/login?next=${encodeURIComponent(location.pathname)}" target="_blank" rel="noopener">Sign in again in a new tab ↗</a>, then press ${action} again — your changes are still here.`);
+      if (r.status === 409 && r.json.currentVersion) {
+        say('error', `${esc(r.json.error)} <button type="button" class="btn btn--small" id="reload">Reload latest</button><textarea class="conflict" readonly rows="4"></textarea>`);
+        (msg.querySelector('.conflict') as HTMLTextAreaElement).value = JSON.stringify(payload(), null, 2);
+        msg.querySelector('#reload')!.addEventListener('click', () => { dirty = false; location.reload(); });
+        return;
+      }
+      if (r.status === 422) { showErrors(r.json.fields); return say('error', esc(r.json.error ?? 'Please check the highlighted fields.')); }
+      say('error', `${esc(r.json.error ?? 'Something went wrong.')} <button type="button" class="btn btn--small" id="retry">Try again</button>`);
+      msg.querySelector('#retry')!.addEventListener('click', () => (action === 'Publish' ? publish() : action === 'Unpublish' ? unpublish() : save()));
+    }
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    function setBusy(on: boolean, label = '') {
+      busy = on; document.querySelectorAll<HTMLButtonElement>('.editor__side .btn').forEach((b) => (b.disabled = on));
+      if (on) $('#save-state').textContent = label;
+    }
+    async function save(): Promise<boolean> {
+      if (busy) return false;
+      setBusy(true, 'Saving…');
+      const r = await call(`/api/studio/stories/${doc.id}`, 'PUT', { version, story: payload() });
+      setBusy(false);
+      if (r.status === 200) {
+        version = r.json.doc.version; state = { isPublished: r.json.doc.isPublished, publishedVersion: r.json.doc.publishedVersion }; dirty = false;
+        renderStatus(); $('#save-state').textContent = `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+        if (state.isPublished) say('warn', 'Draft saved. The live story is unchanged until you press Publish.'); else say('', '');
+        return true;
+      }
+      renderStatus(); handleFailure(r, 'Save draft'); return false;
+    }
+    async function publish() {
+      if (busy) return;
+      if (dirty && !(await save())) return;
+      setBusy(true, 'Publishing…');
+      const r = await call(`/api/studio/stories/${doc.id}/publish`, 'POST', { version });
+      setBusy(false);
+      if (r.status !== 200) { renderStatus(); return handleFailure(r, 'Publish'); }
+      version = r.json.doc.version; state = { isPublished: true, publishedVersion: r.json.doc.publishedVersion }; dirty = false; renderStatus();
+      liveMessage(r.json.live, `Published. <a href="${r.json.url}" target="_blank" rel="noopener">View the story ↗</a>`);
+    }
+    async function unpublish() {
+      if (busy || !confirm('Take this story off the site? The draft is kept, and you can publish it again later.')) return;
+      setBusy(true, 'Unpublishing…');
+      const r = await call(`/api/studio/stories/${doc.id}/unpublish`, 'POST', {});
+      setBusy(false);
+      if (r.status !== 200) { renderStatus(); return handleFailure(r, 'Unpublish'); }
+      state = { isPublished: false, publishedVersion: null }; renderStatus();
+      liveMessage(r.json.live, 'Unpublished. The story is no longer on the site; the draft is kept here.');
+    }
+    function liveMessage(live: any, text: string) {
+      if (!live || live.failed.length === 0) return say('ok', `${text} ${live?.mode === 'vercel' ? 'All pages that show stories are updated.' : ''}`);
+      say('warn', `${text} But ${live.failed.length} cached page(s) could not be refreshed yet, so some visitors may briefly see the old version. <button type="button" class="btn btn--small" id="refresh">Refresh pages again</button>`);
+      msg.querySelector('#refresh')!.addEventListener('click', async () => {
+        const rr = await call(`/api/studio/stories/${doc.id}/refresh`, 'POST', {});
+        if (rr.status === 200) liveMessage(rr.json.live, 'Pages refreshed.'); else handleFailure(rr, 'Refresh');
+      });
+    }
+    $('#btn-save').onclick = () => void save();
+    $('#btn-publish').onclick = () => void publish();
+    $('#btn-unpublish').onclick = () => void unpublish();
+    $('#btn-preview').onclick = async () => {
+      const w = window.open('about:blank', '_blank'); // opened synchronously so the browser allows it
+      if (dirty && !(await save())) { w?.close(); return; }
+      if (w) w.location.href = `/studio/stories/${doc.id}/preview?v=${version}`; else location.href = `/studio/stories/${doc.id}/preview`;
+    };
+    document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); void save(); } });
+  }
+</script>
+
+<style>
+  .editor__top { display: flex; justify-content: space-between; gap: 1rem; align-items: end; flex-wrap: wrap; margin: .5rem 0 1rem; }
+  .editor__url { color: var(--grey); font-size: .85rem; }
+  .editor__state { display: flex; gap: .75rem; align-items: center; }
+  .editor__saved { color: var(--grey); font-size: .85rem; }
+  .editor__message:empty { display: none; }
+  .editor__message { margin-bottom: 1rem; display: grid; gap: .6rem; }
+  .editor__message :global(.conflict) { font-family: ui-monospace, monospace; font-size: .8rem; }
+  .editor__grid { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.5rem; align-items: start; }
+  .editor__main { display: grid; gap: 1.25rem; background: var(--white); border: 1px solid var(--line); padding: 1.5rem; }
+  .editor__side { display: grid; gap: 1rem; position: sticky; top: 4.5rem; }
+  .panel { background: var(--white); border: 1px solid var(--line); padding: 1rem; display: grid; gap: .6rem; }
+  .blocks { display: grid; gap: .75rem; }
+  .blocks :global(.blk) { border: 1px solid #e3dcd9; padding: .6rem; display: grid; gap: .4rem; background: #fdfcfb; }
+  .blocks :global(.blk__head) { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .blocks :global(.blk__type) { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--grey); }
+  .blocks :global(.blk__tools) { display: flex; gap: .3rem; }
+  .blocks :global(.blk--heading textarea) { font-weight: 700; font-size: 1.1rem; }
+  .blocks :global(.blk--quote textarea) { font-family: var(--serif); font-style: italic; }
+  .blocks :global(.blk__figure) { display: flex; gap: .5rem; }
+  .blocks :global(.blk__figure img) { height: 7rem; width: auto; object-fit: cover; }
+  .blocks__add { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+  .picker { display: grid; gap: .4rem; justify-items: start; }
+  .picker :global(img) { width: 100%; height: auto; max-height: 11rem; object-fit: cover; }
+  .library { width: min(64rem, 94vw); max-height: 86vh; padding: 0; border: 1px solid var(--line); }
+  .library::backdrop { background: rgba(20, 4, 4, .45); }
+  .library__head { display: flex; gap: .75rem; align-items: center; padding: 1rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--white); }
+  .library__head input { flex: 1; font: inherit; padding: .5rem .6rem; border: 1px solid #b9b0ad; }
+  .library__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .75rem; padding: 1rem; }
+  .library__grid :global(.library__item) { display: grid; gap: .3rem; text-align: left; border: 2px solid transparent; background: none; padding: .25rem; cursor: pointer; font: inherit; font-size: .75rem; color: var(--grey); }
+  .library__grid :global(.library__item[aria-pressed=true]) { border-color: var(--black); }
+  .library__grid :global(.library__item img) { width: 100%; height: 7rem; object-fit: cover; }
+  .library__grid :global(.library__item span) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 56rem) { .editor__grid { grid-template-columns: 1fr; } .editor__side { position: static; order: -1; } }
+</style>

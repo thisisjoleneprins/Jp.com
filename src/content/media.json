@@ -62,5 +62,23 @@
     "listing": "Profile: Jolene Prins",
     "url": "https://www.allaroundworlds.com/top-list/worlds-top-50-leaders/jolene-prins/",
     "imageIsIssueCover": false
+  },
+  {
+    "id": "alfrik-2025",
+    "status": "draft",
+    "kind": "interview",
+    "outlet": "Alfrik",
+    "title": "Jolene Prins Shares Insights From Her Cross-Cultural Leadership Journey",
+    "url": "https://www.alfrik.com/blog/jolene-prins-shares-insights-from-her-cross-cultural-leadership-journey",
+    "imageIsIssueCover": false
+  },
+  {
+    "id": "india-insight-festival",
+    "status": "draft",
+    "kind": "article",
+    "outlet": "India Insight Festival",
+    "title": "Jolene Prins: Crossing borders, one story at the time",
+    "url": "https://indiainsightfestival.nl/sessies/jolene-prins-crossing-borders-one-story-at-the-time/",
+    "imageIsIssueCover": false
   }
 ]

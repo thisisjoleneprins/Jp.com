@@ -65,7 +65,7 @@ Status: **Open** (waiting on Jolene/owner), **Provisional** (built one way, need
 | G14 | No wide main image for *The other side of the house*, *Why isn’t this going faster?!?* and *(Re)Discovering Pushkar* (only 610 px card banners) | Soft on the large Home slider when these rotate in; supply wide originals | Open |
 | G15 | *Finally going home* (10 unselected candidates, 8 uncredited 1024 px comps) and *Cultural Immersion* (loose options) have no selected inline images | Published without inline figures | Open |
 | G16 | `public/media` is 107 MB (inline images up to 2120 px, 22 gallery pairs) | **4 Dec (performance):** pages now download far less (Home 4.2 → 1.4 MB), but the folder grew to 162 MB because every image has AVIF + WebP sizes. Tracked under G19 | Superseded by G19 |
-| G17 | Search index is rebuilt per build; dynamic freshness after a Studio publish | **4 Dec:** decided — Studio publish triggers a Vercel rebuild that pulls from Neon (D26), so search refreshes with every publish. Deploy hook itself lands in 3A | Planned (3A) |
+| G17 | Search index is rebuilt per build; dynamic freshness after a Studio publish | **4 Dec:** decided — Studio publish triggers a Vercel rebuild that pulls from Neon (D26), so search refreshes with every publish. Deploy hook itself lands in 3A | **10 Dec:** the search index is now rendered from the published stories on request and refreshed on every publish/unpublish (D33); locally immediate | Resolved |
 | G18 | 27 superseded media files (old gallery crops, unframed clip, unused poster size) moved to `_work/orphaned-media/` (git-ignored) because this session can’t delete | **4 Dec:** the media rebuild moved about 1,600 more there (old fixed-width names). Delete `_work/` when convenient; it is not committed | Open |
 
 ## Milestone 2.5 · Speed, image quality, Git and Neon foundation (4 Dec 2026)
@@ -76,7 +76,7 @@ Status: **Open** (waiting on Jolene/owner), **Provisional** (built one way, need
 | --- | --- | --- | --- |
 | D24 | Image quality vs weight | Every image is cut to the sizes it can actually show (up to 2400 px for full-width heroes, 1400 px gallery, 2000 px inline), served as AVIF → WebP → JPEG, colour-corrected to sRGB; the browser picks the smallest that is sharp on that screen. Text-free photos stay visually lossless at AVIF q58 / WebP q80 — Jolene to confirm on a retina screen | Provisional |
 | D25 | Home hero motion on slow connections | The still image paints first; the windmill clip (0.7 MB, or 1.9 MB on large/retina screens) starts only after the page has loaded, and never on Save-Data, 2G/3G or reduced-motion | Provisional |
-| D26 | Where content lives once Neon is connected | Neon becomes the source of truth for content; the site stays fully static. Each Vercel build pulls the **published** snapshot from Neon; drafts never leave the database. Until `DATABASE_URL` is set, builds use the committed `src/content` exactly as today | Provisional |
+| D26 | Where content lives once Neon is connected | Neon becomes the source of truth for content; the site stays fully static. Each Vercel build pulls the **published** snapshot from Neon; drafts never leave the database. Until `DATABASE_URL` is set, builds use the committed `src/content` exactly as today | Provisional | **10 Dec:** superseded by D33 — stories are read from Neon at request time; builds no longer pull a snapshot | Superseded |
 | D27 | First import into Neon | `npm run db:push` imports the committed content once and refuses to run again on a non-empty database (protects Studio edits). After that, edit content in the Studio (3A), not in the JSON files | Provisional |
 | D28 | Where media is hosted | Kept in the repo under `/media` for now; every URL goes through `PUBLIC_MEDIA_BASE_URL`, so moving it to Vercel Blob or a CDN is a setting plus an upload, no code change | Open (decide by launch) |
 
@@ -88,7 +88,7 @@ Status: **Open** (waiting on Jolene/owner), **Provisional** (built one way, need
 | G20 | Git, GitHub, Vercel and Neon accounts are not connected yet | **6 Dec:** GitHub (`thisisjoleneprins/Jp.com`, `staging`) and Neon (`divine-mountain-77510283`) connected; Vercel still to import the repo and set `DATABASE_URL` → G25 | Partly resolved |
 | G21 | New packages (`@neondatabase/serverless`, `@electric-sql/pglite`) are in `package.json` / `package-lock.json` but not installed on the Mac | **6 Dec:** `scripts/neon-setup.sh` ran `npm ci` on the Mac | Resolved |
 | G22 | Neon path tested against an in-process Postgres (PGlite), not a live Neon database | **6 Dec:** run against live Neon — migrate, import, `db:verify`, build pulled from Neon, site smoke test; output in `docs/neon-verification.md` | Resolved |
-| G23 | Studio publish → rebuild needs a Vercel deploy hook and owner login | Part of 3A | Planned (3A) |
+| G23 | Studio publish → rebuild needs a Vercel deploy hook and owner login | Part of 3A | **10 Dec:** no deploy hook needed — publish refreshes the cached pages directly (D33); owner login built (D34) | Resolved |
 | G24 | Performance measured with Lighthouse in the sandbox (simulated Moto G / desktop), not on a real phone or the live host | Re-measure on the Vercel preview URL (PageSpeed Insights) after the first deploy | Open |
 
 ## Milestone 2.6 · Git and Neon connected (6 Dec 2026)
@@ -98,7 +98,7 @@ Status: **Open** (waiting on Jolene/owner), **Provisional** (built one way, need
 | ID | Item | What the build does now | Status |
 | --- | --- | --- | --- |
 | D29 | Branches | Work is committed to `staging`; `main` is updated when a milestone is approved. Vercel production should follow `main`, previews `staging` | Provisional |
-| D30 | `src/content` after the move to Neon | Kept in Git as the last published snapshot (a fallback build source); the two unpublished media entries (Alfrik, India Insight Festival) were removed from the files and live only in Neon | Provisional |
+| D30 | `src/content` after the move to Neon | Kept in Git as the last published snapshot (a fallback build source); the two unpublished media entries (Alfrik, India Insight Festival) were removed from the files and live only in Neon | Provisional | **10 Dec:** reversed — the brief keeps the original JSON as migration input; the two draft entries are restored in `media.json` (D39) | Superseded |
 | D31 | Media files stay in Git / Vercel, not in Neon | Postgres holds text and the asset registry (paths, sizes, alt text, credits); the image and video files stay as hashed files served from the CDN with year-long caching. Moving them to object storage later is the `PUBLIC_MEDIA_BASE_URL` switch (D28) | Provisional |
 | D32 | Neon agent tooling | `neon init -y` wrote `neon.ts` (Neon Auth off, 7-day expiry for new non-default branches; no secrets — committed) and `.neon` (project ids; git-ignored by Neon). It also installed the Neon plugin for Claude Code, Claude Desktop, Codex and VS Code, and Neon skills + MCP for GitHub Copilot CLI, at user level on the Mac (outside the repo). Packages `@neon/config` and `@neon/env` were added for `neon.ts` | Provisional |
 
@@ -111,4 +111,31 @@ Status: **Open** (waiting on Jolene/owner), **Provisional** (built one way, need
 | G27 | `neon init` minted an account-wide Neon API key for the GitHub Copilot CLI MCP config (`~/.copilot/mcp-config.json`, key id 3616980) | Not used by the website. Revoke in Neon → Account → API keys (or `npx neon@latest api-keys revoke 3616980`) unless Copilot CLI should reach Neon | Open (action: Aditya) |
 | G28 | A personal Neon API key (`napi_4fsp…`) was typed into a command and shared in chat during setup | It was never stored or used, but must be revoked in Neon → Account → API keys, and cleared from `~/.zsh_history` | Open (action: Aditya) |
 | G29 | First import took several minutes (≈490 sequential requests India → Frankfurt) | Import rewritten as one atomic statement (2 round trips) and made safe to re-run until the Studio edits content; tested offline 9/9. The database region (eu-central-1) suits Jolene's audience in the Netherlands | Resolved |
+
+## Milestone 3A · Studio: one complete editing journey (10 Dec 2026)
+
+### Decisions needed
+
+| ID | Item | What the build does now | Status |
+| --- | --- | --- | --- |
+| D33 | How a publish reaches the public site | Aditya chose cached pages that refresh on publish. Home, `/blog`, `/blog/<slug>` and `/search-index.json` render from the published revisions in Neon; on Vercel they are ISR-cached and a publish/unpublish refreshes exactly those paths (every article, because each shows “More stories”). Status shown to the owner; a failed refresh offers “Refresh pages again”; a 10-minute cache expiry is the safety net. No fallback to JSON on a database error | Decided |
+| D34 | Owner sign-in | Osman Studio pattern (single configured owner, generic failure message, throttling, guard on every page and write, HttpOnly SameSite=Lax cookie, 7-day session) with three changes: server-side sessions in Postgres instead of a JWT (real sign-out and expiry), throttling stored in Postgres instead of memory (works on serverless), scrypt hashes instead of bcrypt (no `$`, so `.env` files can’t mangle them) | Provisional |
+| D35 | Publication dates | Stories created in the Studio get today’s date on first publish, so they lead the listings; the 29 imported stories stay undated in their editorial order (G6) even when re-published | Provisional |
+| D36 | Story address | The `/blog/<slug>` address is fixed from the title when the draft is created (unique, readable); editing addresses and redirects arrive with 3B | Provisional |
+| D37 | Photo blocks in the editor | Kept exactly (order can change) but their images can’t be swapped until the 3B media library | Provisional |
+| D38 | Seed/import semantics | `src/content` is the migration input and is never overwritten. `db:push` is safe to re-run: it updates documents only while they are still as imported and never touches anything edited in the Studio | Decided |
+| D39 | Local development and tests | `npm run studio:dev` and `npm run test:studio` use a private PGlite database on the machine, never Neon (even with Neon in `.env.local`); the Neon database is only touched by `db:migrate`, `db:push` and `db:verify` | Decided |
+| D40 | Framework update | Astro 7.4 → 7.5 (needed by the Node adapter for local server mode); `@astrojs/vercel` 12 for production | Decided |
+| D41 | Trusted hosts | `security.allowedDomains`: joleneprins.com, www, `*.vercel.app`, localhost. Writes from any other host are refused — add new custom domains there | Provisional |
+
+### Gaps
+
+| ID | Gap | Impact / next step | Status |
+| --- | --- | --- | --- |
+| G30 | Vercel-only behaviour not yet exercised: ISR refresh with the bypass token, Neon’s HTTP driver inside Vercel functions, and Vercel deployment protection on preview URLs (set “Protection Bypass for Automation” so refreshes reach the preview) | Provider checks deferred to the first staging deploy; simulated Vercel build verified (cached routes, Studio excluded, `/media` immutable) | Open (staging) |
+| G31 | Neon schema 0002 (Studio tables) not yet applied to the production branch | `scripts/studio/handoff-3a.sh` runs `db:migrate` on the Mac (additive only) | Open (action: Aditya) |
+| G32 | Owner account for Jolene | Run `npm run studio:owner` with Jolene’s email; add the three Studio variables in Vercel | Open (action: Aditya) |
+| G33 | Local speed with server rendering: Home mobile 98 (LCP 2.3 s, CLS 0, TBT 0) on an uncompressed local Node server vs 100 / 1.8 s static | On Vercel the cached, compressed page should match the static numbers; re-measure on the preview URL (with G24) | Open |
+| G34 | Studio covers stories only | Pages, gallery, media entries, coaching, navigation, uploads and AI suggestions are 3B | Planned (3B) |
+| G35 | Studio browser check ran in headless Chrome in Claude’s workspace (desktop 1440 px and phone 390 px), not on the Mac | Aditya to try a draft and publish locally (`npm run studio:dev`) as the brief asks | Open (action: Aditya) |
 

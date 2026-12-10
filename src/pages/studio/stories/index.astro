@@ -1,0 +1,55 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { listStories, collections } from '../../../lib/server/studio-stories';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const stories = await listStories();
+const labels = Object.fromEntries(collections().map((c) => [c.key, c.label]));
+const statusLabel = { draft: 'Draft', published: 'Published', changed: 'Published · unpublished changes' } as const;
+const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+const counts = { published: stories.filter((s) => s.status !== 'draft').length, draft: stories.filter((s) => s.status === 'draft').length };
+---
+<StudioLayout title="Stories" owner={owner}>
+  <div class="head">
+    <div>
+      <h1>Stories</h1>
+      <p class="sub">{counts.published} published · {counts.draft} draft{counts.draft === 1 ? '' : 's'}</p>
+    </div>
+    <a class="btn btn--primary" href="/studio/stories/new">New story</a>
+  </div>
+  {stories.length === 0 ? (
+    <div class="empty notice">
+      <h2>No stories yet</h2>
+      <p>Start with <a href="/studio/stories/new">a new story</a>. It stays private until you publish it.</p>
+    </div>
+  ) : (
+    <table class="list">
+      <thead><tr><th scope="col">Title</th><th scope="col">Collection</th><th scope="col">Status</th><th scope="col">Last saved</th></tr></thead>
+      <tbody>
+        {stories.map((s) => (
+          <tr>
+            <td><a class="list__title" href={`/studio/stories/${s.id}`}>{s.title}</a></td>
+            <td>{labels[s.collection] ?? s.collection}</td>
+            <td><span class:list={['badge', `badge--${s.status}`]}>{statusLabel[s.status as keyof typeof statusLabel]}</span></td>
+            <td class="list__date">{fmt(s.updatedAt)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</StudioLayout>
+<style>
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
+  .sub { color: var(--grey); margin-top: .35rem; }
+  .empty { display: grid; gap: .5rem; }
+  .list { width: 100%; border-collapse: collapse; background: var(--white); border: 1px solid var(--line); font-size: .95rem; }
+  .list th { text-align: left; font-size: .8rem; color: var(--grey); font-weight: 700; padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+  .list td { padding: .8rem 1rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .list tr:last-child td { border-bottom: 0; }
+  .list__title { font-weight: 700; text-decoration: none; }
+  .list__title:hover { text-decoration: underline; }
+  .list__date { color: var(--grey); white-space: nowrap; }
+  @media (max-width: 40rem) { .list thead { display: none; } .list tr { display: grid; padding: .6rem 0; border-bottom: 1px solid var(--line); } .list td { border: 0; padding: .2rem 1rem; } }
+</style>

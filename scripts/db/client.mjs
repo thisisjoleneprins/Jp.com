@@ -17,7 +17,9 @@ export async function connect(url = databaseUrl()) {
   if (!url) throw new Error('No database URL: set DATABASE_URL (or run `neon deploy`, which writes it to .env / .env.local)');
   if (url.startsWith('pglite:')) {
     const { PGlite } = await import('@electric-sql/pglite');
-    const db = new PGlite(url === 'pglite:memory' ? undefined : url.slice('pglite:'.length));
+    const path = url === 'pglite:memory' ? undefined : url.slice('pglite:'.length);
+    if (path) (await import('node:fs')).mkdirSync((await import('node:path')).dirname(path), { recursive: true });
+    const db = new PGlite(path);
     return {
       kind: 'pglite',
       query: async (text, params = []) => (await db.query(text, params)).rows,

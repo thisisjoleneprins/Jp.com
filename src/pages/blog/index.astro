@@ -2,9 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Picture from '../../components/Picture.astro';
 import StoryCard from '../../components/StoryCard.astro';
-import { getPage, getStories, getSettings } from '../../lib/content';
+import { getPage, getSettings } from '../../lib/content';
+import { getPublishedStories } from '../../lib/stories';
+
+// Rendered on request (stories come from the database); cached by Vercel ISR and refreshed on publish.
+export const prerender = false;
 const page = getPage('blog');
-const stories = getStories();
+const stories = await getPublishedStories();
 const { collections } = getSettings();
 ---
 <BaseLayout title={page.title} description={page.metaDescription} image={page.heroImage}>

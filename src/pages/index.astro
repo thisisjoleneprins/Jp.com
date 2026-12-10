@@ -2,12 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Picture from '../components/Picture.astro';
 import GalleryPair from '../components/GalleryPair.astro';
-import { getPage, getStories, getAsset, getGallery, getCollectionLabel } from '../lib/content';
+import { getPage, getAsset, getGallery, getCollectionLabel } from '../lib/content';
+import { getPublishedStories } from '../lib/stories';
 import { srcset, mediaUrl } from '../lib/media';
+
+// Rendered on request (stories come from the database); cached by Vercel ISR and refreshed on publish.
+export const prerender = false;
 
 const page = getPage('home');
 const { hero } = page;
-const stories = getStories().slice(0, page.storiesPreview.limit);
+const stories = (await getPublishedStories()).slice(0, page.storiesPreview.limit);
 const poster = getAsset(hero.poster);
 const video = hero.video ? getAsset(hero.video) : undefined;
 const videoPoster = hero.videoPoster ? getAsset(hero.videoPoster) : undefined;

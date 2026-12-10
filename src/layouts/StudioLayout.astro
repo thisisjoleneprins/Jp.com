@@ -1,0 +1,69 @@
+---
+/** Private Studio shell. Every page using it must call guardPage() first (src/lib/server/auth.ts). */
+import '@fontsource/playfair-display/latin-700.css';
+import '../styles/global.css';
+interface Props { title: string; owner?: { email: string } | null; wide?: boolean }
+const { title, owner, wide = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · Studio · Jolene Prins</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="studio">
+    <header class="studio-bar">
+      <a class="studio-bar__brand" href="/studio/stories"><span class="studio-bar__mono">JP</span> Studio</a>
+      {owner && (
+        <nav class="studio-bar__nav" aria-label="Studio">
+          <a href="/studio/stories" aria-current={Astro.url.pathname.startsWith('/studio/stories') ? 'page' : undefined}>Stories</a>
+          <a href="/" target="_blank" rel="noopener">View site ↗</a>
+          <form method="post" action="/api/studio/session/end"><button class="studio-link" type="submit">Sign out</button></form>
+        </nav>
+      )}
+    </header>
+    <main id="main" class:list={['studio-main', { 'studio-main--wide': wide }]}><slot /></main>
+  </body>
+</html>
+
+<style is:global>
+  .studio { background: #faf7f5; color: var(--black); font-family: var(--sans); font-size: 1rem; }
+  .studio-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem clamp(1rem, 3vw, 2rem); background: var(--white); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+  .studio-bar__brand { font-weight: 700; display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+  .studio-bar__mono { font-family: var(--serif); background: var(--black); color: var(--white); padding: .15rem .45rem; font-size: .9rem; }
+  .studio-bar__nav { display: flex; align-items: center; gap: 1.5rem; font-size: .9rem; }
+  .studio-bar__nav a[aria-current] { text-decoration: underline; text-underline-offset: .3em; }
+  .studio-bar__nav form { margin: 0; }
+  .studio-main { max-width: 64rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem) 6rem; }
+  .studio-main--wide { max-width: 78rem; }
+  .studio h1 { font-family: var(--serif); font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem); line-height: 1.1; }
+  .studio h2 { font-size: 1.1rem; font-weight: 700; }
+  .studio-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.6rem; padding: .55rem 1.1rem; border: 1px solid var(--black); background: var(--white); color: var(--black); font: inherit; font-size: .95rem; cursor: pointer; text-decoration: none; border-radius: 2px; }
+  .btn:hover { background: var(--sand); }
+  .btn--primary { background: var(--black); color: var(--white); }
+  .btn--primary:hover { background: #3a2a2a; }
+  .btn--danger { border-color: #9b1c1c; color: #9b1c1c; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .btn--small { min-height: 2rem; padding: .25rem .6rem; font-size: .85rem; }
+  .field { display: grid; gap: .35rem; }
+  .field label, .field .field__label { font-weight: 700; font-size: .9rem; }
+  .field__hint { color: var(--grey); font-size: .85rem; }
+  .field input[type=text], .field input[type=email], .field input[type=password], .field select, .field textarea, .studio textarea {
+    width: 100%; font: inherit; font-size: 1rem; padding: .6rem .7rem; border: 1px solid #b9b0ad; background: var(--white); border-radius: 2px; color: var(--black); }
+  .field textarea { resize: vertical; line-height: 1.5; }
+  .field input:focus, .field select:focus, .studio textarea:focus { outline: 2px solid var(--black); outline-offset: 1px; }
+  .field--invalid input, .field--invalid select, .field--invalid textarea, .field--invalid .picker-btn { border-color: #9b1c1c; }
+  .field__error { color: #9b1c1c; font-size: .875rem; }
+  .notice { padding: .9rem 1rem; border: 1px solid var(--line); background: var(--white); border-left: 4px solid var(--black); }
+  .notice--error { border-left-color: #9b1c1c; background: #fdf3f3; }
+  .notice--ok { border-left-color: #2f6b3a; background: #f2f8f3; }
+  .notice--warn { border-left-color: #a86b00; background: #fff8ea; }
+  .badge { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .02em; padding: .15rem .5rem; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .badge--draft { color: #6b6464; }
+  .badge--published { color: #2f6b3a; }
+  .badge--changed { color: #a86b00; }
+</style>

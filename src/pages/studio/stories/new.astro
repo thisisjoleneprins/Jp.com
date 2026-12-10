@@ -1,0 +1,26 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { collections } from '../../../lib/server/studio-stories';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const error = Astro.url.searchParams.get('error');
+---
+<StudioLayout title="New story" owner={owner}>
+  <p><a href="/studio/stories">← Stories</a></p>
+  <h1>New story</h1>
+  <p class="sub">Choose a title and collection. You can write the story on the next page; it stays private until you publish it.</p>
+  {error && <p class="notice notice--error" role="alert">{error}</p>}
+  <form class="new" method="post" action="/api/studio/stories">
+    <div class="field"><label for="title">Title</label><input id="title" name="title" type="text" required maxlength="200" autocomplete="off" /></div>
+    <div class="field"><label for="collection">Collection</label>
+      <select id="collection" name="collection" required>{collections().map((c) => <option value={c.key}>{c.label}</option>)}</select>
+    </div>
+    <div><button class="btn btn--primary" type="submit">Create draft</button></div>
+  </form>
+</StudioLayout>
+<style>
+  .sub { color: var(--grey); margin: .5rem 0 1.5rem; max-width: 40rem; }
+  .new { display: grid; gap: 1.1rem; max-width: 36rem; background: var(--white); border: 1px solid var(--line); padding: 1.5rem; margin-top: 1rem; }
+</style>

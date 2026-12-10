@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/pull.mjs --if-configured && astro build",
-    "preview": "astro preview",
+    "build": "astro build && node scripts/vercel-postbuild.mjs",
+    "preview": "npm run start",
     "check": "astro check && node scripts/check-content.mjs",
     "assets": "python3 scripts/prepare_assets.py",
     "import": "python3 scripts/import_story.py",
@@ -19,18 +19,25 @@
     "db:push": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/push.mjs",
     "db:pull": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/pull.mjs",
     "db:test": "node scripts/db/roundtrip-test.mjs",
-    "db:verify": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/verify-neon.mjs"
+    "db:verify": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db/verify-neon.mjs",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local dist/server/entry.mjs",
+    "studio:owner": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/studio/set-owner.mjs",
+    "test:studio": "node scripts/studio/journey-test.mjs",
+    "studio:dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/studio/dev.mjs"
   },
   "dependencies": {
+    "@astrojs/node": "^11.2.0",
+    "@astrojs/vercel": "^12.0.1",
     "@fontsource/playfair-display": "^5.3.0",
     "@neon/config": "^1.14.17",
     "@neon/env": "^2.1.20",
     "@neondatabase/serverless": "^1.2.2",
-    "astro": "^7.4.14"
+    "astro": "^7.5.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^22.15.0",
     "typescript": "^6.0.3"
   }
 }

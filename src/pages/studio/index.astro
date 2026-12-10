@@ -1,0 +1,7 @@
+---
+import { guardPage } from '../../lib/server/auth';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+return Astro.redirect('/studio/stories', 303);
+---

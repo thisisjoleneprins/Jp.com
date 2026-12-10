@@ -1,11 +1,15 @@
 import type { APIRoute } from 'astro';
-import { getStories, getCollectionLabel, storyPlainText } from '../lib/content';
+import { getCollectionLabel } from '../lib/content';
+import { getPublishedStories, storyPlainText } from '../lib/stories';
 
-/** Static keyword index over published stories (titles + body text). Rebuilt on every build. */
-export const GET: APIRoute = () =>
+/** Keyword index over published stories (titles + body text), read from the database on request.
+ *  Cached by Vercel ISR and refreshed on every Studio publish/unpublish. */
+export const prerender = false;
+
+export const GET: APIRoute = async () =>
   new Response(
     JSON.stringify(
-      getStories().map((s) => ({
+      (await getPublishedStories()).map((s) => ({
         id: s.id, slug: s.slug, collection: s.collection, collectionLabel: getCollectionLabel(s.collection),
         title: s.title, subtitle: s.subtitle ?? '', excerpt: s.excerpt, text: storyPlainText(s),
       })),
