@@ -74,17 +74,29 @@ font, and the windmill clip starts after the page has loaded (never on Save-Data
 | Blog, mobile | 97 · LCP 2.5 s · 0.38 MB | 100 · LCP 1.5 s · 0.25 MB |
 | Article, mobile | 100 · LCP 1.8 s · 0.48 MB | 100 · LCP 1.7 s · 0.24 MB |
 
-## Studio (milestone 3A)
+## Studio (milestones 3A + 3B)
 
-Jolene's private Studio is at `/studio`. In 3A it edits **stories**: list, new draft, write (paragraphs, headings,
-pull quotes, lists; photo blocks are kept as they are), choose images from the verified library, save draft, preview
-with the real article layout, publish, unpublish. Everything else on the site still comes from `src/content`.
+Jolene's private Studio is at `/studio`. Everything she changes stays private until she presses **Publish**.
 
-**How a publish reaches the site.** Stories live in Neon (`content_documents`: a working `draft` and a separate
-`published` revision, plus `content_revisions` history). Home, `/blog`, every `/blog/<slug>` and `/search-index.json`
-are rendered on request from the published revisions; on Vercel they are cached (ISR) and a publish/unpublish refreshes
-exactly those pages with `ISR_BYPASS_TOKEN`, so changes are live within seconds while pages stay CDN-fast. All other
-pages are prebuilt. The Studio and `/api/studio/*` are never cached, are `noindex`, and require the owner session.
+| Section | What she edits |
+| --- | --- |
+| Stories | list, new draft, **Import from Word (.docx)**, paragraphs / headings / pull quotes / lists / notes / photos (one or a pair), images, preview, publish, unpublish |
+| Pages | Home (hero text, “Read more”, button, background image, windmill animation on/off, quote, headings, slider length), My Story, Blog page, Coaching (3 tiles incl. expanded text and buttons), Contact options |
+| Gallery | the 22 photo pairs: order, subject, India / Netherlands photo, show or hide |
+| Press | media entries incl. magazine-issue links, order, show or hide |
+| Images | upload, replace (the original stays if the new file fails), alt text, credit, focus point (keeps the subject in view on phones), where-used; delete only when unused |
+| Site | menu (order, labels, links), footer, collection names, author bio |
+
+Every text field has **✦ Suggest**: only that field and the instruction are sent to the AI; the proposal is shown next
+to the original and is used only if she accepts it (still unsaved). AI can never save or publish.
+
+**How a publish reaches the site.** All content lives in Neon (`content_documents`: a working `draft` and a separate
+`published` revision, plus `content_revisions` history). Every public page and `/search-index.json` is rendered on
+request from the published revisions (`src/lib/content.ts`, one read per kind per request); on Vercel the pages are
+cached (ISR) and a publish refreshes exactly the affected pages with `ISR_BYPASS_TOKEN` (menu, author or image changes
+refresh every page), so changes are live within seconds while pages stay CDN-fast. Previews render the real page
+views (`src/views`) with drafts layered on top, owner-only. Uploaded images are served from `/m/…`: published ones
+publicly with year-long caching, new drafts only to the signed-in owner. The Studio and `/api/studio/*` are never cached, are `noindex`, and require the owner session.
 If the database is unreachable, story pages fail with an error — they never fall back to old files.
 
 **Run it locally (private database, never Neon):**
@@ -92,13 +104,16 @@ If the database is unreachable, story pages fail with an error — they never fa
 ```bash
 npm install
 npm run studio:owner          # once: owner email + password (hidden); writes a scrypt hash to .env.local
-npm run studio:dev            # seeds .data/dev from src/content, starts http://localhost:4321/studio
+npm run studio:dev            # seeds .data/dev from src/content, starts http://localhost:4321/studio (uploads → .data/media)
+AI_PROVIDER=test npm run studio:dev   # try ✦ Suggest without an AI key
 npx astro dev stop            # stop the dev server
 npm run studio:dev -- --reset # start again from the committed content
 ```
 
-**Tests:** `npm run build && npm run test:studio` runs the full editing journey (75 checks) through the built server
-on a throwaway database: draft privacy, publish, search/listing/collection/related freshness, edit-while-live, preview,
+**Tests:** `npm run build && npm run test:3b` runs the 3B owner walkthrough (100 checks: homepage image, coaching
+tile, gallery order and shapes, media entry, Word import with a photo pair, AI accept/discard, menu/footer/author,
+stale saves, invalid input, upload/replace/delete rules, restart). `npm run test:studio` runs the 3A story journey (75 checks)
+through the built server on a throwaway database: draft privacy, publish, search/listing/collection/related freshness, edit-while-live, preview,
 republish, unpublish, competing saves, invalid input, logged-out access, sign-out, session expiry, restart, seed re-run
 keeping owner edits, and clean-up back to the baseline. `npm run db:test` checks the seed/import offline.
 
@@ -116,8 +131,55 @@ Every write must come from the site itself (Origin check). Hosts the site answer
 | `STUDIO_OWNER_EMAIL` | The owner's sign-in email |
 | `STUDIO_OWNER_PASSWORD_HASH` | `scrypt:…` hash from `npm run studio:owner` (never the password) |
 | `ISR_BYPASS_TOKEN` | ≥ 32 random characters (also created by `npm run studio:owner`); refreshes cached pages on publish |
+| `BLOB_READ_WRITE_TOKEN` | Image uploads on Vercel: create a Blob store in Vercel → Storage and connect it (adds this automatically). Locally uploads go to `.data/media` (or `MEDIA_STORE_DIR`) |
+| `ANTHROPIC_API_KEY` | ✦ Suggest. Without it the Studio says suggestions are off and manual editing works as normal. `AI_MODEL` overrides the model (default `claude-sonnet-5-5`); `AI_PROVIDER=test` uses the labelled test adapter (no model call) |
 
 A Vercel build stops with a clear message if `DATABASE_URL` or `ISR_BYPASS_TOKEN` is missing.
+
+## Coaching bookings (Phase 4)
+
+Visitors can book Jolene’s free 30-minute introduction from the Coaching page. Two providers are supported; the event
+URL decides which one a deployment uses:
+
+| Provider | Event URL | Calendars it can use |
+| --- | --- | --- |
+| **Cal.com** — use this with an **Apple account / Apple Calendar** | `https://cal.com/<account>/<event>` or `https://cal.com/team/<team>/<event>` | Apple iCloud Calendar (Apple ID + app-specific password), Google, Outlook |
+| Calendly | `https://calendly.com/<account>/<event>` | Google, Outlook/Office 365, Exchange. **No new iCloud connections since 20 Aug 2024** (only iCloud links made before then still work) |
+
+The provider owns availability, calendar conflicts, confirmation emails, rescheduling and cancellation; this site stores
+nothing about bookings (no appointment database, calendar API or webhooks) and never sees Jolene’s Apple ID password.
+
+**Apple setup (Cal.com, done by Jolene in her browser):** create a Cal.com account (her iCloud email address is fine) →
+turn on two-factor authentication for her Apple ID if it isn’t on → at appleid.apple.com → *Sign-In and Security* →
+*App-Specific Passwords* create one named “Cal.com” → in Cal.com *Settings → Calendars → Add calendar → Apple Calendar*
+enter her Apple ID and that app-specific password → choose which iCloud calendars count as busy and which one receives
+new bookings → create the 30-minute intake event and copy its link (`https://cal.com/<her-name>/<event>`) for
+`BOOKING_EVENT_URL`. The app-specific password can be revoked at appleid.apple.com at any time.
+
+**Settings** (deployment only — not editable in the Studio and never sent to AI suggestions):
+
+| Name | Value |
+| --- | --- |
+| `BOOKING_ENABLED` | `true` to switch booking on; anything else = off |
+| `BOOKING_EVENT_URL` | the public URL of ONE event: `https://cal.com/<account>/<event>` (Apple Calendar route) or `https://calendly.com/<account>/<event>` (https, no `?` or `#`) |
+
+Off, missing or invalid → no booking section, no Calendly code, and the Coaching buttons keep going to
+`/contact#coaching` (the default). On → a “Book a free 30-minute introduction” section appears below the closing text,
+and the Individuals, Artists & Creatives and closing buttons go to it **only while their target is still
+`/contact#coaching`** (labels and any other destination set in the Studio are kept; Organisations keeps its own
+enquiry; My Story and Contact are unchanged). the provider’s script loads only when a visitor presses *Choose a time*; the
+*Open the booking page on …* link and *Send an enquiry* (`/contact#coaching`) are always there, also when the
+script is blocked. Studio previews show a placeholder and never load a calendar.
+
+**Changing the settings on Vercel** needs a redeploy (environment variables apply to new deployments; the new
+deployment also starts with a fresh page cache). Verify the current version: `curl -s https://<site>/coaching | grep -o
+'data-booking="[a-z]*"'` → `enabled` when on, nothing when off. In Phase 4 set the variables for **Preview only**;
+production stays off until Phase 6. Rollback = `BOOKING_ENABLED=false` + redeploy.
+
+**Tests:** `npm run build && npm run test:4a` (93 server checks: every configuration state for both providers, CTA
+routing with published content and private previews, no scheduler code on other pages, rollback) and
+`npm run test:4a:browser` (24 checks in Chrome/Brave with intercepted Calendly and Cal.com test schedulers: no requests
+before activation, keyboard, blocked script, phone, preview). Neither contacts a provider or a real calendar.
 
 ## Git, Vercel and Neon
 

@@ -6,8 +6,8 @@
 import { z } from 'astro/zod';
 import * as S from '../schema';
 import { db } from './db';
-import { getAsset, getAuthor, getSettings } from '../content';
 import { storyAssetRefs } from '../stories';
+import { existingImages, draftImageProblems } from './studio-assets';
 
 export interface StoryDoc {
   id: string;
@@ -81,7 +81,7 @@ export async function createStory(input: { title: string; collection: string }, 
   const [{ next }] = await q.query<{ next: number }>(`SELECT coalesce(max((draft->>'order')::int), 0) + 1 AS next FROM content_documents WHERE kind = 'story'`);
   const draft = {
     id, slug: id, status: 'draft', order: next, collection: parsed.data.collection, title: parsed.data.title,
-    excerpt: '', author: getAuthor().id, mainImage: '', body: [{ type: 'paragraph', text: '' }],
+    excerpt: '', author: await authorId(), mainImage: '', body: [{ type: 'paragraph', text: '' }],
     source: { path: 'studio', language: 'en' },
   };
   const rows = await q.query(
@@ -102,7 +102,9 @@ export async function saveDraft(id: string, version: number, input: unknown, act
   const e = parsed.data;
   const next: Record<string, any> = { ...doc.draft, title: e.title, excerpt: e.excerpt, collection: e.collection, mainImage: e.mainImage, body: e.body };
   for (const k of ['subtitle', 'cardImage', 'portraitImage'] as const) { if (e[k]) next[k] = e[k]; else delete next[k]; }
-  const unknownImages = [e.mainImage, e.cardImage, e.portraitImage].filter((x) => x && !imageExists(x));
+  const refs = [e.mainImage, e.cardImage, e.portraitImage, ...e.body.flatMap((b) => (b.type === 'figure' ? b.images : []))].filter((x): x is string => !!x);
+  const known = await existingImages(refs);
+  const unknownImages = refs.filter((x) => !known.has(x));
   if (unknownImages.length) return { ok: false, status: 422, error: 'Choose images from the library.', fields: { mainImage: [`Unknown image: ${unknownImages.join(', ')}`] } };
   const rows = await (await db()).query(
     `WITH upd AS (
@@ -127,8 +129,12 @@ export async function publishStory(id: string, version: number, actor: string): 
   if (Array.isArray(candidate.body)) candidate.body = candidate.body.filter((b: any) => !isEmptyBlock(b));
   const r = S.story.safeParse(candidate);
   if (!r.success) return { ok: false, status: 422, error: 'This story isn’t ready to publish yet.', fields: publishErrors(r.error) };
-  const missing = storyAssetRefs(r.data).filter((ref) => !imageExists(ref));
+  const refsP = storyAssetRefs(r.data);
+  const knownP = await existingImages(refsP);
+  const missing = refsP.filter((ref) => !knownP.has(ref));
   if (missing.length) return { ok: false, status: 422, error: 'Some images are not in the library.', fields: { mainImage: missing.map((m) => `Unknown image: ${m}`) } };
+  const imgProblems = await draftImageProblems(refsP);
+  if (imgProblems.length) return { ok: false, status: 422, error: imgProblems.join(' '), fields: { mainImage: imgProblems } };
   const clash = await (await db()).query(`SELECT id FROM content_documents WHERE kind = 'story' AND id <> $1 AND published->>'slug' = $2`, [id, r.data.slug]);
   if (clash.length) return { ok: false, status: 409, error: `Another published story already uses /blog/${r.data.slug}.` };
   const published = { ...r.data };
@@ -140,9 +146,13 @@ export async function publishStory(id: string, version: number, actor: string): 
          published_version = draft_version + 1, draft_updated_at = now(), published_at = now(), updated_by = 'studio'
        WHERE kind = 'story' AND id = $1 AND draft_version = $2
        RETURNING id, draft, published, draft_version, published_version, draft_updated_at, published_at),
-     rev AS (INSERT INTO content_revisions (kind, id, action, data, actor) SELECT 'story', id, 'publish', published, $5 FROM upd)
+     rev AS (INSERT INTO content_revisions (kind, id, action, data, actor) SELECT 'story', id, 'publish', published, $5 FROM upd),
+     -- New uploads used by the story go live with it (they were private drafts until now).
+     imgs AS (UPDATE content_documents a SET published = a.draft, published_version = a.draft_version, published_at = now()
+              WHERE a.kind = 'asset' AND a.id = ANY($6::text[]) AND a.published IS NULL AND EXISTS (SELECT 1 FROM upd) RETURNING a.id),
+     imgrev AS (INSERT INTO content_revisions (kind, id, action, data, actor) SELECT 'asset', a.id, 'publish', a.draft, $5 FROM content_documents a JOIN imgs ON a.kind = 'asset' AND a.id = imgs.id)
      SELECT * FROM upd`,
-    [id, version, JSON.stringify(draft), JSON.stringify(published), actor]);
+    [id, version, JSON.stringify(draft), JSON.stringify(published), actor, refsP]);
   if (!rows.length) return conflict(id);
   return { ok: true, doc: toDoc(rows[0]), story: r.data };
 }
@@ -174,8 +184,9 @@ async function conflict(id: string): Promise<Fail> {
     error: 'This story was changed somewhere else (another tab or device) after you opened it. Reload to get the latest version — your unsaved text is kept in the box below so you can copy it.' };
 }
 
-function imageExists(id: string): boolean {
-  try { return getAsset(id).kind === 'image'; } catch { return false; }
+async function authorId(): Promise<string> {
+  const [row] = await (await db()).query<{ id: string }>(`SELECT id FROM content_documents WHERE kind = 'author' ORDER BY id LIMIT 1`);
+  return row?.id ?? 'jolene-prins';
 }
 
 function isEmptyBlock(b: any): boolean {
@@ -206,4 +217,7 @@ function publishErrors(error: z.ZodError): Record<string, string[]> {
   return out;
 }
 
-export const collections = () => getSettings().collections;
+export async function collections(): Promise<{ key: S.CollectionKey; label: string }[]> {
+  const [row] = await (await db()).query<{ draft: any }>(`SELECT draft FROM content_documents WHERE kind = 'settings' LIMIT 1`);
+  return S.settings.shape.collections.parse(row.draft.collections);
+}

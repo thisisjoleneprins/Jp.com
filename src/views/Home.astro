@@ -1,0 +1,227 @@
+---
+/** View: rendered by the public route and by Studio previews (with draft data). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Picture from '../components/Picture.astro';
+import GalleryPair from '../components/GalleryPair.astro';
+import { getPage, getAsset, getGallery, getSettings } from '../lib/content';
+import { getPublishedStories } from '../lib/stories';
+import { srcset, mediaUrl } from '../lib/media';
+
+
+const page = await getPage('home');
+const { hero } = page;
+const stories = (await getPublishedStories()).slice(0, page.storiesPreview.limit);
+const poster = await getAsset(hero.poster);
+const video = hero.video && hero.motion !== false ? await getAsset(hero.video) : undefined;
+const videoPoster = hero.videoPoster ? await getAsset(hero.videoPoster) : undefined;
+const overlay = hero.overlay ? await getAsset(hero.overlay) : undefined;
+// Clip variants for the motion script: it picks one after the page has loaded (never on Save-Data / slow links).
+const clipSources = video ? JSON.stringify((video.sources.mp4 ?? []).map(([w, u]) => [w, mediaUrl(u)])) : '[]';
+const gallery = await getGallery();
+const labels = Object.fromEntries((await getSettings()).collections.map((c) => [c.key, c.label]));
+---
+<BaseLayout title={page.title} description={page.metaDescription} image={hero.poster}>
+  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={srcset(poster, 'avif')} imagesizes="100vw" fetchpriority="high" />
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__media cover">
+      <Picture id={hero.poster} loading="eager" fetchpriority="high" alt="" class="hero__poster" />
+      {video && (
+        <div class="hero__stage" aria-hidden="true" hidden>
+          <video class="hero__video" muted loop playsinline preload="none" data-sources={clipSources} data-poster={videoPoster ? mediaUrl(videoPoster.src) : undefined}></video>
+          {overlay && (
+            <picture class="hero__gate-pic">
+              <source type="image/avif" data-srcset={srcset(overlay, 'avif')} sizes="100vw" />
+              <img class="hero__gate" data-srcset={srcset(overlay, 'webp')} sizes="100vw" alt="" decoding="async" />
+            </picture>
+          )}
+        </div>
+      )}
+      <span class="visually-hidden">{poster.alt}</span>
+    </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="wrap hero__content">
+      <h1 id="hero-title" class="display-1 hero__title">{hero.headline}</h1>
+      <p class="body-l hero__intro">{hero.intro}</p>
+      <div id="hero-more" class="hero__more body-l" hidden>
+        {hero.readMore.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="hero__actions">
+        <button class="text-link hero__toggle" type="button" aria-expanded="false" aria-controls="hero-more"
+          data-more={hero.readMore.label} data-less={hero.readMore.lessLabel}>{hero.readMore.label}</button>
+        <a class="btn btn--light" href={hero.cta.href}>{hero.cta.label}</a>
+      </div>
+    </div>
+    {video && (
+      <button class="hero__motion label" type="button" aria-pressed="false" hidden>
+        <span class="hero__motion-pause">Pause motion</span><span class="hero__motion-play">Play motion</span>
+      </button>
+    )}
+  </section>
+
+  <section class="wrap section transition" aria-labelledby="stories-title">
+    <h2 id="stories-title" class="display-2">{page.transition.text}</h2>
+  </section>
+
+  <section class="stories" aria-label="Latest stories">
+    <div class="stories__track" tabindex="0" aria-label="Latest stories, scroll horizontally">
+      {stories.map((s, i) => (
+        <article class="slide">
+          <a class="slide__link" href={`/blog/${s.slug}`}>
+            <div class="slide__media"><Picture id={s.mainImage} sizes="(min-width: 48rem) 75vw, 92vw" /></div>
+            <p class="slide__meta label"><span>{String(i + 1).padStart(2, '0')}</span><span>{labels[s.collection] ?? s.collection}</span><span>Blog article</span></p>
+            <h3 class="headline-2 slide__title"><span class="headline-link">{s.title}</span></h3>
+          </a>
+        </article>
+      ))}
+    </div>
+    <div class="wrap stories__controls">
+      <button class="circle-btn" type="button" data-dir="-1" aria-label="Previous story"><span aria-hidden="true">←</span></button>
+      <button class="circle-btn" type="button" data-dir="1" aria-label="Next story"><span aria-hidden="true">→</span></button>
+      <a class="btn" href="/blog">Read the stories</a>
+    </div>
+  </section>
+
+  <section class="quote cover" aria-label="Quote">
+    <Picture id={page.quote.image} sizes="100vw" class="quote__img" />
+    <div class="quote__scrim" aria-hidden="true"></div>
+    <blockquote class="wrap quote__text headline-1"><p>“{page.quote.text}”</p></blockquote>
+  </section>
+
+  <section class="wrap section gallery" aria-labelledby="gallery-title">
+    <h2 id="gallery-title" class="display-2">{page.gallery.title}</h2>
+    <div class="gallery__grid">
+      {gallery.map((pair) => <GalleryPair pair={pair} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { position: relative; min-height: min(calc(100svh - var(--header-h)), 56rem); display: grid; align-items: center; color: var(--white); isolation: isolate; }
+  .hero__media { position: absolute; inset: 0; z-index: -2; }
+  .hero__media :global(picture), .hero__media :global(img), .hero__video, .hero__stage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* G1: the derived gateway layer and the framed windmill clip share 16:9 + object-fit: cover, so they stay registered */
+  .hero__stage { opacity: 0; transition: opacity .8s var(--ease); }
+  .hero__stage.is-playing { opacity: 1; }
+  .hero__gate-pic { position: absolute; inset: 0; }
+  .hero__gate { opacity: 0; transform: scale(1.35); transform-origin: 50% 45%; transition: opacity 1.6s var(--ease), transform 2.8s var(--ease); }
+  .hero__stage.is-gated .hero__gate { opacity: 1; transform: none; }
+  .hero__scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(20,4,4,.72) 0%, rgba(20,4,4,.45) 45%, rgba(20,4,4,.08) 75%); }
+  .hero__content { padding-block: clamp(3rem, 8vw, 6rem); }
+  .hero__title { max-width: 11ch; }
+  .hero__intro { max-width: 36rem; margin-top: clamp(1.25rem, 2vw, 2rem); }
+  .hero__more { max-width: 36rem; display: grid; gap: 1rem; margin-top: 1rem; }
+  .hero__more[hidden] { display: none; }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 2rem; margin-top: 2rem; }
+  .hero__toggle { color: var(--white); }
+  .hero__motion { position: absolute; right: var(--gutter); bottom: 1.25rem; background: rgba(20,4,4,.55); color: var(--white); border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: .45rem .9rem; font-size: .75rem; cursor: pointer; }
+  .hero__motion-play { display: none; }
+  .hero__motion[aria-pressed='true'] .hero__motion-pause { display: none; }
+  .hero__motion[aria-pressed='true'] .hero__motion-play { display: inline; }
+  .stories__controls .btn { white-space: nowrap; }
+  .hero.is-expanded .hero__scrim { background: rgba(20,4,4,.68); }
+
+  .transition { padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .transition h2 { max-width: 14ch; }
+
+  .stories__track { display: grid; grid-auto-flow: column; grid-auto-columns: min(75%, 66rem); gap: .75rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: 0 var(--gutter); }
+  .stories__track::-webkit-scrollbar { display: none; }
+  .slide { scroll-snap-align: start; padding-bottom: .25rem; }
+  .slide__link { display: block; text-decoration: none; }
+  .slide__media { aspect-ratio: 1222 / 510; overflow: hidden; background: var(--sand); }
+  .slide__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .slide__meta { display: flex; gap: 2rem; font-size: .75rem; margin: 1rem 0 0; padding-inline: var(--gutter) 0; }
+  .slide:not(:first-child) .slide__meta, .slide:not(:first-child) .slide__title { padding-left: 1.5rem; }
+  .slide__title { padding: 1.5rem 0 0 var(--gutter); }
+  .stories__controls { display: flex; align-items: center; gap: .75rem; margin-top: 2.5rem; }
+  .stories__controls .btn { margin-left: auto; }
+  .circle-btn { width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 1.5px solid var(--black); background: var(--white); color: var(--black); font-size: 1.25rem; cursor: pointer; transition: background-color .2s, color .2s; }
+  .circle-btn:hover, .circle-btn:focus-visible { background: var(--black); color: var(--white); }
+  .circle-btn:disabled { opacity: .3; cursor: default; background: var(--white); color: var(--black); }
+
+  .quote { margin-top: clamp(4rem, 8vw, 8rem); min-height: clamp(26rem, 45vw, 40rem); display: grid; align-items: start; color: var(--white); isolation: isolate; }
+  .quote :global(.quote__img) { position: absolute; inset: 0; z-index: -2; }
+  .quote :global(.quote__img img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+  .quote__scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20,4,4,.62) 0%, rgba(20,4,4,.3) 55%, rgba(20,4,4,.05) 100%); }
+  .quote__text { padding-block: clamp(2.5rem, 4.5vw, 4rem); max-width: calc(52rem + 2 * var(--gutter)); margin: 0; }
+
+  .gallery__grid { display: flex; flex-wrap: wrap; gap: 1.25rem .75rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .gallery__grid::after { content: ''; flex: 10 1 0; }
+  @media (max-width: 47.99rem) {
+    .hero { align-items: end; }
+    .hero__motion { bottom: auto; top: 1rem; }
+    .hero__scrim { background: linear-gradient(0deg, rgba(20,4,4,.82) 0%, rgba(20,4,4,.55) 55%, rgba(20,4,4,.2) 100%); }
+    .stories__track { grid-auto-columns: 88%; }
+    .slide__meta { gap: 1rem; flex-wrap: wrap; }
+    .gallery__grid { gap: 1.75rem; }
+    .gallery__grid > :global(.gpair) { flex-basis: 100%; }
+  }
+</style>
+
+<script>
+  // Read more / Read less in the hero
+  const toggle = document.querySelector<HTMLButtonElement>('.hero__toggle');
+  const more = document.getElementById('hero-more');
+  const hero = document.querySelector<HTMLElement>('.hero');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = (open ? toggle.dataset.less : toggle.dataset.more) ?? '';
+    if (more) more.hidden = !open;
+    hero?.classList.toggle('is-expanded', open);
+  });
+
+  // Windmill motion: only when the visitor has not asked for reduced motion.
+  const video = document.querySelector<HTMLVideoElement>('.hero__video');
+  const motionBtn = document.querySelector<HTMLButtonElement>('.hero__motion');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const stage = document.querySelector<HTMLElement>('.hero__stage');
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const slow = !!conn && (conn.saveData === true || /(^|-)2g|3g/.test(conn.effectiveType ?? ''));
+  function startMotion() {
+    if (!video || !stage || !motionBtn) return;
+    // Smallest clip that covers the hero at this screen's pixel density.
+    const need = Math.min(window.innerWidth, (window.innerHeight * 16) / 9) * Math.min(window.devicePixelRatio || 1, 2);
+    const list: [number, string][] = JSON.parse(video.dataset.sources ?? '[]');
+    const clip = list.find(([w]) => w >= need * 0.75) ?? list[list.length - 1];
+    if (!clip) return;
+    stage.querySelectorAll<HTMLElement>('[data-srcset]').forEach((el) => { el.setAttribute('srcset', el.dataset.srcset!); el.removeAttribute('data-srcset'); });
+    if (video.dataset.poster) video.poster = video.dataset.poster;
+    video.src = clip[1];
+    stage.hidden = false;
+    motionBtn.hidden = false;
+    // The windmill turns first; then the Indian gateway moves in over it (developer briefing).
+    video.addEventListener('playing', () => {
+      stage.classList.add('is-playing');
+      window.setTimeout(() => stage.classList.add('is-gated'), 1200);
+    }, { once: true });
+    video.play().catch(() => { motionBtn.setAttribute('aria-pressed', 'true'); });
+    motionBtn.addEventListener('click', () => {
+      const paused = motionBtn.getAttribute('aria-pressed') !== 'true';
+      motionBtn.setAttribute('aria-pressed', String(paused));
+      paused ? video.pause() : video.play();
+    });
+  }
+  // Motion is an enhancement: it starts only after the page (and its hero still) has fully loaded.
+  if (video && stage && motionBtn && !reduce.matches && !slow) {
+    const go = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(startMotion, { timeout: 1500 }) : setTimeout(startMotion, 300));
+    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+  }
+
+  // Story slider controls
+  const track = document.querySelector<HTMLElement>('.stories__track');
+  const btns = document.querySelectorAll<HTMLButtonElement>('.stories__controls .circle-btn');
+  if (track) {
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      btns.forEach((b) => (b.disabled = b.dataset.dir === '-1' ? track.scrollLeft <= 2 : track.scrollLeft >= max));
+    };
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const slide = track.querySelector<HTMLElement>('.slide');
+      const step = (slide?.offsetWidth ?? track.clientWidth) + 12;
+      track.scrollBy({ left: Number(b.dataset.dir) * step, behavior: reduce.matches ? 'auto' : 'smooth' });
+    }));
+    track.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>

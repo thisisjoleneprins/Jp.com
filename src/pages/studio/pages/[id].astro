@@ -1,0 +1,27 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import EditorShell from '../../../components/studio/EditorShell.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { getDoc, publishIssues } from '../../../lib/server/studio-docs';
+import { PAGE_SPECS } from '../../../lib/studio/specs';
+import { bookingConfig } from '../../../lib/booking';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const spec = PAGE_SPECS[Astro.params.id ?? ''];
+const doc = spec ? await getDoc('page', spec.id!) : undefined;
+if (!spec || !doc) return Astro.redirect('/studio/pages', 303);
+const booking = bookingConfig();
+const intro = spec.id === 'coaching'
+  ? `${spec.intro ?? ''} Online booking: ${booking.enabled ? `on (${booking.provider.name}) — buttons that point to /contact#coaching open the booking section; any other destination you set is kept. Booking hours and the calendar itself are managed in ${booking.provider.name}, not here.` : 'off — buttons go to the contact page.'}`.trim()
+  : spec.intro;
+const cfg = { kind: 'page', id: doc.id, fields: spec.fields, doc, issues: publishIssues('page', doc.id, doc.draft), previewUrl: `/studio/preview/page/${doc.id}`, publicPath: spec.path };
+---
+<StudioLayout title={spec.title} owner={owner} wide>
+  <EditorShell title={spec.title} back={{ href: '/studio/pages', label: 'Pages' }} publicPath={spec.path} intro={intro} />
+  <script type="application/json" id="editor-config" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')}></script>
+</StudioLayout>
+<script>
+  import { initDocEditor } from '../../../scripts/studio/editors';
+  initDocEditor(JSON.parse(document.getElementById('editor-config')!.textContent!));
+</script>

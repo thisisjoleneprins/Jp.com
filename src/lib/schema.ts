@@ -8,20 +8,25 @@ export const status = z.enum(['draft', 'published']);
 export const link = z.object({ label: z.string().min(1), href: z.string().min(1) });
 
 /** [width, url] pairs per format, smallest first. URLs are root-relative (/media/…); PUBLIC_MEDIA_BASE_URL may prefix them. */
-const variantList = z.array(z.tuple([z.number().int().positive(), z.string().startsWith('/media/')])).min(1);
+const mediaPath = z.string().regex(/^\/(media|m)\//, 'must be a /media/ or /m/ path');
+const variantList = z.array(z.tuple([z.number().int().positive(), mediaPath])).min(1);
 
 export const asset = z.object({
   id: assetId,
   kind: z.enum(['image', 'video', 'overlay']),
-  src: z.string().startsWith('/media/'),
+  src: mediaPath,
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   /** Dominant colour, painted while the image loads. */
   color: z.string().regex(/^#[0-9a-f]{6}$/).optional(),
   sources: z.object({ avif: variantList.optional(), webp: variantList.optional(), jpg: variantList.optional(), mp4: variantList.optional() }),
-  poster: z.string().startsWith('/media/').optional(),
+  poster: mediaPath.optional(),
   alt: z.string().min(1),
   credit: z.string().optional(),
+  /** Focal point in percent; used as object-position so crops (e.g. on phones) keep the subject. */
+  focus: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }).optional(),
+  /** Upload provenance (Studio media library); never shown in everyday forms. */
+  upload: z.object({ filename: z.string(), uploadedAt: z.string(), bytes: z.number().int().nonnegative() }).optional(),
 });
 
 export const collectionKey = z.enum(['beyond-two-worlds', 'beyond-the-work']);
@@ -96,6 +101,8 @@ export const homePage = z.object({
     headline: z.string(), intro: z.string(),
     readMore: z.object({ label: z.string(), lessLabel: z.string(), paragraphs: z.array(z.string()) }),
     cta: link, poster: assetId, video: assetId.optional(), videoPoster: assetId.optional(), overlay: assetId.optional(),
+    /** Windmill animation over the hero image (made for the original gateway image). Default on. */
+    motion: z.boolean().optional(),
   }),
   transition: z.object({ text: z.string() }),
   storiesPreview: z.object({ limit: z.number().int().positive() }),

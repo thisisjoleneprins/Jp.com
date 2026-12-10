@@ -6,7 +6,7 @@ export const prerender = false;
 const owner = await guardPage(Astro);
 if (owner instanceof Response) return owner;
 const stories = await listStories();
-const labels = Object.fromEntries(collections().map((c) => [c.key, c.label]));
+const labels = Object.fromEntries((await collections()).map((c) => [c.key, c.label]));
 const statusLabel = { draft: 'Draft', published: 'Published', changed: 'Published · unpublished changes' } as const;
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
 const counts = { published: stories.filter((s) => s.status !== 'draft').length, draft: stories.filter((s) => s.status === 'draft').length };

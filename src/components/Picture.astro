@@ -16,7 +16,8 @@ interface Props {
   deferred?: boolean;
 }
 const { id, sizes = '100vw', class: cls, loading = 'lazy', fetchpriority, alt, ariaHidden, position, deferred = false } = Astro.props;
-const a = getAsset(id);
+const a = await getAsset(id);
+const objectPosition = position ?? (a.focus ? `${a.focus.x}% ${a.focus.y}%` : undefined);
 const attr = (name: string) => (deferred ? `data-${name}` : name);
 ---
 <picture class={cls} aria-hidden={ariaHidden ? 'true' : undefined} style={a.color ? `background-color:${a.color}` : undefined}>
@@ -31,6 +32,6 @@ const attr = (name: string) => (deferred ? `data-${name}` : name);
     loading={deferred ? undefined : loading}
     decoding="async"
     fetchpriority={fetchpriority}
-    style={position ? `object-position:${position}` : undefined}
+    style={objectPosition ? `object-position:${objectPosition}` : undefined}
   />
 </picture>

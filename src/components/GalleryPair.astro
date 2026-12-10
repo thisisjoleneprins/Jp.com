@@ -4,11 +4,12 @@ import { getAsset } from '../lib/content';
 import type { GalleryPair } from '../lib/schema';
 interface Props { pair: GalleryPair }
 const { pair } = Astro.props;
-const credits = [...new Set([getAsset(pair.india).credit, getAsset(pair.netherlands).credit].filter(Boolean))];
-const ia = getAsset(pair.india);
+const ia = await getAsset(pair.india);
+const na = await getAsset(pair.netherlands);
+const credits = [...new Set([ia.credit, na.credit].filter(Boolean))];
 const ratio = +(ia.width / ia.height).toFixed(3); // both images share this crop (see scripts/assets.config.json)
 ---
-<figure class="gpair" style={`--r:${ratio}`} data-pair={pair.id} data-alt-in={getAsset(pair.india).alt} data-alt-nl={getAsset(pair.netherlands).alt}>
+<figure class="gpair" style={`--r:${ratio}`} data-pair={pair.id} data-alt-in={ia.alt} data-alt-nl={na.alt}>
   <button class="gpair__toggle" type="button" aria-pressed="false"
     aria-label={`${pair.subject}: show the same scene in the Netherlands`}
     data-label-in={`${pair.subject}: show the same scene in the Netherlands`}
@@ -20,7 +21,7 @@ const ratio = +(ia.width / ia.height).toFixed(3); // both images share this crop
     <span class="gpair__state label" aria-hidden="true"><span class="gpair__state-in">India</span><span class="gpair__state-nl">The Netherlands</span></span>
   </button>
   <figcaption class="gpair__caption body-s">
-    <span class="gpair__live visually-hidden" aria-live="polite">{getAsset(pair.india).alt}</span>
+    <span class="gpair__live visually-hidden" aria-live="polite">{ia.alt}</span>
     {credits.length > 0 && <span class="gpair__credit">Images: {credits.join(' · ')}</span>}
   </figcaption>
 </figure>

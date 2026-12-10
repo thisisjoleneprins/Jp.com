@@ -1,0 +1,22 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+import EditorShell from '../../components/studio/EditorShell.astro';
+import { guardPage } from '../../lib/server/auth';
+import { listDocs, publishIssues } from '../../lib/server/studio-docs';
+import { GALLERY_ITEM } from '../../lib/studio/specs';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const docs = await listDocs('gallery_pair');
+const issues = Object.fromEntries(docs.filter((d) => d.draft.status === 'published').map((d) => [d.id, publishIssues('gallery_pair', d.id, d.draft)]).filter(([, v]) => Object.keys(v as object).length));
+const cfg = { kind: 'gallery_pair', fields: GALLERY_ITEM, docs, issues, previewUrl: '/studio/preview/gallery_pair/all', publicPath: '/' };
+---
+<StudioLayout title="Gallery" owner={owner} wide>
+  <EditorShell title="Gallery" back={{ href: '/studio', label: 'Overview' }} publicPath="/" intro="Photo pairs on the home page: an Indian scene that turns into its Dutch counterpart. The order here is the order on the page." publishLabel="Publish gallery" />
+  <script type="application/json" id="editor-config" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')}></script>
+</StudioLayout>
+<script>
+  import { initCollectionEditor } from '../../scripts/studio/editors';
+  const cfg = JSON.parse(document.getElementById('editor-config')!.textContent!);
+  initCollectionEditor({ ...cfg, itemLabel: 'Pair', reorder: true, title: (d: any) => d.subject, blank: () => ({ subject: '' }) });
+</script>

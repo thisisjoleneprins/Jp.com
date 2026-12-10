@@ -1,29 +1,55 @@
 /**
- * Refresh the cached public pages after a publish or unpublish. On Vercel, story pages are ISR-cached and
+ * Refresh the cached public pages after a publish or unpublish. On Vercel, public pages are ISR-cached and
  * regenerated on demand with the bypass token (Vercel's documented on-demand revalidation). Locally the Node
  * server renders every request fresh, so nothing needs refreshing.
  */
 import { getSecret } from 'astro:env/server';
+import { db } from './db';
 
 export interface RefreshResult { mode: 'local' | 'vercel'; refreshed: number; failed: string[]; checkedAt: string }
 
-export function affectedPaths(changedSlug: string, publishedSlugs: string[]): string[] {
-  const slugs = [...new Set([changedSlug, ...publishedSlugs])];
-  // Every article shows "More stories", so every published article is affected by a publish/unpublish.
-  return ['/', '/blog', '/blog/', '/search-index.json', ...slugs.flatMap((s) => [`/blog/${s}`, `/blog/${s}/`])];
+const PAGES: Record<string, string> = { home: '/', 'my-story': '/my-story', blog: '/blog', coaching: '/coaching', contact: '/contact' };
+const both = (p: string) => (p === '/' ? ['/'] : [p, `${p}/`]);
+
+async function storyPaths(extra: string[] = []): Promise<string[]> {
+  const rows = await (await db()).query<{ slug: string }>(`SELECT published->>'slug' AS slug FROM content_documents WHERE kind = 'story' AND published IS NOT NULL`);
+  return [...new Set([...extra, ...rows.map((r) => r.slug)])].map((s) => `/blog/${s}`);
 }
 
-export async function refreshPublicPages(origin: string, paths: string[]): Promise<RefreshResult> {
+/** Public paths affected by a change to these documents ("kind:id"). Site-wide kinds refresh everything. */
+export async function pathsFor(changed: string[], storySlugs: string[] = []): Promise<string[]> {
+  const kinds = new Set(changed.map((c) => c.split(':')[0]));
+  const out = new Set<string>();
+  const everything = kinds.has('settings') || kinds.has('author') || kinds.has('asset');
+  if (everything) {
+    for (const p of [...Object.values(PAGES), '/media', '/404', '/search-index.json', ...(await storyPaths(storySlugs))]) out.add(p);
+  } else {
+    for (const c of changed) {
+      const [kind, id] = c.split(':');
+      if (kind === 'page' && PAGES[id]) out.add(PAGES[id]);
+      if (kind === 'gallery_pair') out.add('/');
+      if (kind === 'media_entry') out.add('/media');
+    }
+    if (kinds.has('story')) for (const p of ['/', '/blog', '/search-index.json', ...(await storyPaths(storySlugs))]) out.add(p);
+  }
+  return [...out].flatMap((p) => (p.endsWith('.json') || p === '/404' ? [p] : both(p)));
+}
+
+/** Kept for the story endpoints: a story change affects home, blog, search and every article. */
+export const affectedPaths = (changedSlug: string, _published?: string[]) => pathsFor(['story:x'], [changedSlug]);
+
+export async function refreshPublicPages(origin: string, paths: string[] | Promise<string[]>): Promise<RefreshResult> {
+  const list = await paths;
   const checkedAt = new Date().toISOString();
-  if (!process.env.VERCEL) return { mode: 'local', refreshed: paths.length, failed: [], checkedAt };
+  if (!process.env.VERCEL) return { mode: 'local', refreshed: list.length, failed: [], checkedAt };
   const token = getSecret('ISR_BYPASS_TOKEN');
-  if (!token) return { mode: 'vercel', refreshed: 0, failed: paths, checkedAt };
+  if (!token) return { mode: 'vercel', refreshed: 0, failed: list, checkedAt };
   const headers: Record<string, string> = { 'x-prerender-revalidate': token };
   const protectionBypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
   if (protectionBypass) headers['x-vercel-protection-bypass'] = protectionBypass;
   const failed: string[] = [];
   let refreshed = 0;
-  const queue = [...paths];
+  const queue = [...list];
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let p = queue.shift(); p; p = queue.shift()) {
       try {

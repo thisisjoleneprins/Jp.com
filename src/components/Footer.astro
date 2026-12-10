@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import { getSettings } from '../lib/content';
-const { nav, footer, brand } = getSettings();
+const { nav, footer, brand } = await getSettings();
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">

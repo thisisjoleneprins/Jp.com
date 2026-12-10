@@ -1,0 +1,28 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { listDocs } from '../../../lib/server/studio-docs';
+import { PAGE_SPECS } from '../../../lib/studio/specs';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const docs = new Map((await listDocs('page')).map((d) => [d.id, d]));
+---
+<StudioLayout title="Pages" owner={owner}>
+  <h1>Pages</h1>
+  <p class="sub">Text, buttons and images of each page. Stories, the gallery and press items have their own sections.</p>
+  <div class="cards">
+    {Object.entries(PAGE_SPECS).map(([id, spec]) => {
+      const d = docs.get(id);
+      const st = !d?.isPublished ? 'draft' : d.version !== d.publishedVersion ? 'changed' : 'published';
+      return (
+        <a class="card" href={`/studio/pages/${id}`}>
+          <h2>{spec.title}</h2>
+          <p>{spec.path}</p>
+          <span class:list={['badge', `badge--${st}`]}>{st === 'changed' ? 'Changes not yet live' : st === 'published' ? 'Published' : 'Not published'}</span>
+        </a>
+      );
+    })}
+  </div>
+</StudioLayout>
+<style>.sub { color: var(--grey); margin: .5rem 0 1.75rem; }</style>

@@ -1,0 +1,37 @@
+---
+/** Owner-only preview: the real public page, rendered with the saved draft(s) through the preview overlay. */
+import { guardPage } from '../../../../lib/server/auth';
+import { setPreview } from '../../../../lib/server/request-store';
+import { getDoc, listDocs, type DocKind } from '../../../../lib/server/studio-docs';
+import Home from '../../../../views/Home.astro';
+import MyStory from '../../../../views/MyStory.astro';
+import Blog from '../../../../views/Blog.astro';
+import Coaching from '../../../../views/Coaching.astro';
+import Contact from '../../../../views/Contact.astro';
+import Media from '../../../../views/Media.astro';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const { kind, id = '' } = Astro.params;
+const docs = new Map<string, unknown>();
+const kinds = new Set<string>();
+let view = 'home';
+if (kind === 'page' || kind === 'settings' || kind === 'author') {
+  const doc = await getDoc(kind as DocKind, id);
+  if (!doc) return Astro.redirect('/studio', 303);
+  docs.set(`${kind}:${doc.id}`, doc.draft);
+  view = kind === 'page' ? doc.id : 'home';
+} else if (kind === 'gallery_pair' || kind === 'media_entry') {
+  kinds.add(kind);
+  view = kind === 'gallery_pair' ? 'home' : 'media';
+} else return Astro.redirect('/studio', 303);
+const label = { page: 'page', settings: 'navigation & footer', author: 'author bio', gallery_pair: 'gallery', media_entry: 'press & media list' }[kind];
+const back = { page: `/studio/pages/${id}`, settings: '/studio/site/settings', author: '/studio/site/author', gallery_pair: '/studio/gallery', media_entry: '/studio/press' }[kind];
+setPreview({ docs, kinds, draftAssets: true, bar: { label: `saved draft of the ${label}`, back: back! } });
+---
+{view === 'home' && <Home />}
+{view === 'my-story' && <MyStory />}
+{view === 'blog' && <Blog />}
+{view === 'coaching' && <Coaching />}
+{view === 'contact' && <Contact />}
+{view === 'media' && <Media />}

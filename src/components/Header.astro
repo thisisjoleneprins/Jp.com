@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import { getSettings } from '../lib/content';
-const { nav, brand } = getSettings();
+const { nav, brand } = await getSettings();
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
 ---

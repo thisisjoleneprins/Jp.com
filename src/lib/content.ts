@@ -1,77 +1,91 @@
 /**
- * Content access layer for everything that is not yet edited in the Studio: settings, author, assets,
- * pages, gallery and media, read from the validated JSON in src/content (also the database seed input).
- * Stories moved to the database in milestone 3A and are read through src/lib/stories.ts.
+ * Content access layer (milestone 3B): every public template reads content through these async functions.
+ * They read the PUBLISHED revision of each document from the database, once per request (request memo), and
+ * validate it with the shared schemas. src/content holds the seed input only. In a Studio preview the overlay
+ * substitutes drafts for the documents being previewed. No fallback: a database error fails the request.
  */
 import { z } from 'astro/zod';
 import * as S from './schema';
+import { db } from './server/db';
+import { memo, getPreview } from './server/request-store';
 
-import settingsJson from '../content/site/settings.json';
-import authorJson from '../content/site/author.json';
-import assetsJson from '../content/assets/assets.json';
-import galleryJson from '../content/gallery.json';
-import mediaJson from '../content/media.json';
-import homeJson from '../content/pages/home.json';
-import myStoryJson from '../content/pages/my-story.json';
-import blogJson from '../content/pages/blog.json';
-import contactJson from '../content/pages/contact.json';
-import coachingJson from '../content/pages/coaching.json';
+type Kind = 'settings' | 'author' | 'page' | 'gallery_pair' | 'media_entry' | 'asset' | 'story';
+interface Doc { kind: Kind; id: string; data: unknown; order: number | null }
 
 function parse<T extends z.ZodType>(schema: T, data: unknown, label: string): z.infer<T> {
   const r = schema.safeParse(data);
-  if (!r.success) throw new Error(`Invalid content in ${label}:\n${z.prettifyError(r.error)}`);
+  if (!r.success) throw new Error(`Invalid published content in ${label}:\n${z.prettifyError(r.error)}`);
   return r.data;
 }
 
-const assets = new Map(parse(z.array(S.asset), assetsJson, 'assets.json').map((a) => [a.id, a]));
-const settings = parse(S.settings, settingsJson, 'site/settings.json');
-const author = parse(S.author, authorJson, 'site/author.json');
-const gallery = parse(z.array(S.galleryPair), galleryJson, 'gallery.json');
-const media = parse(z.array(S.mediaEntry), mediaJson, 'media.json');
-const pages = {
-  home: parse(S.homePage, homeJson, 'pages/home.json'),
-  'my-story': parse(S.myStoryPage, myStoryJson, 'pages/my-story.json'),
-  blog: parse(S.blogPage, blogJson, 'pages/blog.json'),
-  contact: parse(S.contactPage, contactJson, 'pages/contact.json'),
-  coaching: parse(S.coachingPage, coachingJson, 'pages/coaching.json'),
-};
-
-// Referential integrity: every asset reference must resolve.
-function collectAssetRefs(value: unknown, key = '', out: string[] = []): string[] {
-  if (Array.isArray(value)) {
-    if (key === 'images') value.forEach((v) => typeof v === 'string' && out.push(v));
-    else value.forEach((v) => collectAssetRefs(v, '', out));
-  } else if (value && typeof value === 'object') {
-    for (const [k, v] of Object.entries(value)) {
-      if (typeof v === 'string' && /^(image|mainImage|cardImage|portraitImage|heroImage|poster|video|videoPoster|overlay|india|netherlands)$/.test(k)) out.push(v);
-      else collectAssetRefs(v, k, out);
+/** Published documents of the given kinds, with any preview overlay applied. */
+export async function loadDocs(kinds: Kind[]): Promise<Doc[]> {
+  const preview = getPreview();
+  const draftKinds = kinds.filter((k) => preview?.kinds.has(k) || (k === 'asset' && preview?.draftAssets));
+  const rows = await (await db()).query<{ kind: Kind; id: string; data: unknown; sort_order: number | null }>(
+    `SELECT kind, id, CASE WHEN kind = ANY($2::text[]) THEN draft ELSE published END AS data, sort_order
+     FROM content_documents WHERE kind = ANY($1::text[]) AND (published IS NOT NULL OR kind = ANY($2::text[]))`,
+    [kinds, draftKinds],
+  );
+  const docs = rows.map((r) => ({ kind: r.kind, id: r.id, data: r.data, order: r.sort_order }));
+  if (preview?.docs.size) {
+    for (const [key, data] of preview.docs) {
+      const [kind, id] = key.split(':') as [Kind, string];
+      if (!kinds.includes(kind)) continue;
+      const i = docs.findIndex((d) => d.kind === kind && d.id === id);
+      if (i >= 0) docs[i] = { ...docs[i], data }; else docs.push({ kind, id, data, order: null });
     }
   }
-  return out;
+  return docs;
 }
-const missing = collectAssetRefs([author, gallery, media, pages]).filter((id) => !assets.has(id));
-if (missing.length) throw new Error(`Unknown asset ids referenced in content: ${[...new Set(missing)].join(', ')}`);
 
-export type PageId = keyof typeof pages;
-export type Page<P extends PageId> = (typeof pages)[P];
+const site = () => memo('site', async () => {
+  const docs = await loadDocs(['settings', 'author', 'page']);
+  const one = (kind: Kind, id?: string) => docs.find((d) => d.kind === kind && (!id || d.id === id))?.data;
+  const need = (kind: Kind, id?: string) => { const v = one(kind, id); if (v === undefined) throw new Error(`No published ${kind}${id ? ` “${id}”` : ''} in the database.`); return v; };
+  return {
+    settings: parse(S.settings, need('settings'), 'settings'),
+    author: parse(S.author, need('author'), 'author'),
+    pages: {
+      home: parse(S.homePage, need('page', 'home'), 'page home'),
+      'my-story': parse(S.myStoryPage, need('page', 'my-story'), 'page my-story'),
+      blog: parse(S.blogPage, need('page', 'blog'), 'page blog'),
+      contact: parse(S.contactPage, need('page', 'contact'), 'page contact'),
+      coaching: parse(S.coachingPage, need('page', 'coaching'), 'page coaching'),
+    },
+  };
+});
 
-export const getSettings = () => settings;
-export const getAuthor = () => author;
-export const getPage = <P extends PageId>(id: P): Page<P> => pages[id];
+// In an owner preview, images may be new drafts that still lack alt text; publishing always requires it.
+const previewAsset = S.asset.extend({ alt: z.string() });
+const assets = () => memo('assets', async () => {
+  const schema = getPreview()?.draftAssets ? previewAsset : S.asset;
+  return new Map((await loadDocs(['asset'])).map((d) => { const a = parse(schema, d.data, `asset ${d.id}`); return [a.id, a as S.Asset] as const; }));
+});
 
-export function getAsset(id: string): S.Asset {
-  const a = assets.get(id);
-  if (!a) throw new Error(`Unknown asset: ${id}`);
+export type Pages = Awaited<ReturnType<typeof site>>['pages'];
+export type PageId = keyof Pages;
+
+export const getSettings = async () => (await site()).settings;
+export const getAuthor = async () => (await site()).author;
+export const getPage = async <P extends PageId>(id: P): Promise<Pages[P]> => (await site()).pages[id];
+
+export async function getAsset(id: string): Promise<S.Asset> {
+  const a = (await assets()).get(id);
+  if (!a) throw new Error(`Unknown or unpublished asset: ${id}`);
   return a;
 }
+export const hasAsset = async (id: string) => (await assets()).has(id);
 
-export function getCollectionLabel(key: S.CollectionKey): string {
-  return settings.collections.find((c) => c.key === key)!.label;
+export async function getCollectionLabel(key: S.CollectionKey): Promise<string> {
+  return (await getSettings()).collections.find((c) => c.key === key)?.label ?? key;
 }
 
-/** Image assets that may be chosen in the Studio (verified, prepared files). */
-export const getImageAssets = () => [...assets.values()].filter((a) => a.kind === 'image');
+export const getGallery = () => memo('gallery', async () =>
+  (await loadDocs(['gallery_pair'])).map((d) => parse(S.galleryPair, d.data, `gallery pair ${d.id}`))
+    .filter((g) => g.status === 'published').sort((a, b) => a.order - b.order));
 
-export const getGallery = () => gallery.filter((g) => g.status === 'published').sort((a, b) => a.order - b.order);
-export const getMedia = () =>
-  media.filter((m) => m.status === 'published').sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+export const getMedia = () => memo('media', async () =>
+  (await loadDocs(['media_entry'])).map((d) => ({ entry: parse(S.mediaEntry, d.data, `media entry ${d.id}`), order: d.order ?? 0 }))
+    .filter(({ entry }) => entry.status === 'published')
+    .sort((a, b) => (b.entry.date ?? '').localeCompare(a.entry.date ?? '') || a.order - b.order).map(({ entry }) => entry));

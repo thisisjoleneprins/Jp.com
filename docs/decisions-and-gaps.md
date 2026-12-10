@@ -139,3 +139,72 @@ Status: **Open** (waiting on Jolene/owner), **Provisional** (built one way, need
 | G34 | Studio covers stories only | Pages, gallery, media entries, coaching, navigation, uploads and AI suggestions are 3B | Planned (3B) |
 | G35 | Studio browser check ran in headless Chrome in Claude’s workspace (desktop 1440 px and phone 390 px), not on the Mac | Aditya to try a draft and publish locally (`npm run studio:dev`) as the brief asks | Open (action: Aditya) |
 
+## Milestone 3B · Full Studio, media library and AI suggestions (10 Dec 2026)
+
+### Decisions needed
+
+| ID | Item | What the build does now | Status |
+| --- | --- | --- | --- |
+| D42 | All content from Neon at request time | Settings, author, pages, gallery, media entries and the image registry are read from their published revisions per request (cached per request, ISR on Vercel), like stories. `src/content` stays the seed input; every public page is server-rendered and cached | Decided |
+| D43 | One form engine instead of hand-built editors | Each page has a short field list (`src/lib/studio/specs.ts`) with plain labels; the server merges only those fields, so ids, provenance, hero video files, brand/site URL, collection keys and the newsletter switch are never shown and never lost | Provisional |
+| D44 | Gallery and press edited as one ordered list each | Saved and published together (one atomic statement); “Show on the site” hides an item without deleting it. Coaching keeps exactly 3 tiles; menu up to 8 items; contact up to 6 options | Provisional |
+| D45 | Where uploaded image files live | Vercel Blob in production (`BLOB_READ_WRITE_TOKEN`), local folder in development/tests; always served through `/m/<asset>/<file>`, which only serves never-published uploads to the owner | Provisional |
+| D46 | Upload rules | JPEG/PNG/WebP/AVIF (HEIC converted in the browser), ≥ 400 px on the short side, ≤ 4 MB after the Studio shrinks it (Vercel’s request limit is 4.5 MB); same AVIF/WebP/JPEG ladders as the build pipeline; alt text required before an image can go live | Provisional |
+| D47 | Mobile crops | A focus point per image (click on the photo) becomes the CSS `object-position` everywhere it is shown; gallery uploads can be cropped to the partner photo’s shape, and a pair with mismatched shapes can’t be published | Provisional |
+| D48 | Images go live with the content that uses them | A new upload is private until a page or story using it is published (same atomic statement). Alt text, credit, focus point or a replacement of an already-live image are published from the image page and refresh every page | Decided |
+| D49 | Deleting images | Refused while any draft or live content uses the image (the page lists where); deleting removes the record and all its stored files | Decided |
+| D50 | Home hero image | Replaceable; the windmill animation was made for the original gateway image, so a switch “Play the windmill animation” lets Jolene turn it off with a new image | Provisional |
+| D51 | “Upload blogs” | Import from Word (.docx): headings, Quote styles, lists and footnotes are recognised; photos are chosen from the library afterwards (Pages users export to Word first) | Provisional |
+| D52 | AI provider and limits | Anthropic Messages API, model `claude-sonnet-5-5` (configurable), one field per request, 30 s timeout, 20 suggestions/minute; answers must be valid JSON and keep every link, email and number or they are refused. The company Claude subscription does **not** cover API use — a separate API key and usage billing are needed | Open (decide by launch) |
+
+### Gaps
+
+| ID | Gap | Impact / next step | Status |
+| --- | --- | --- | --- |
+| G36 | A real AI model call was **not** tested (no API key, and api.anthropic.com is unreachable from Claude’s sandbox) | All acceptance used the labelled test adapter. After adding `ANTHROPIC_API_KEY`, try ✦ Suggest once on staging | Open (staging) |
+| G37 | Vercel Blob storage not exercised (no store connected; sandbox can’t reach Vercel) | Uploads, serving and deletion were tested with the local store. Connect a Blob store, then upload, publish and delete one image on staging | Open (staging) |
+| G38 | Costs to confirm before launch | Anthropic API (usage-based per suggestion — check current per-token prices), Vercel Blob storage/transfer beyond the plan allowance, Neon free-plan storage (asset records only; image files are not in the database) | Open (action: Aditya) |
+| G39 | Image processing runs inside the Vercel function (sharp); large photos take a few seconds | `maxDuration` is 60 s; check one 4 MB upload on staging (Hobby plan limits apply) | Open (staging) |
+| G40 | Upload size: phones’ originals are shrunk in the browser to fit Vercel’s 4.5 MB request limit (longest side ≤ 3200 px) | Fine for the web (largest variant is 2400 px); originals stay on Jolene’s phone | Accepted |
+| G41 | Video slots (hero animation) can’t be uploaded in the Studio | Encoding video needs a separate pipeline; the animation can be switched off instead (D50) | Open (later phase) |
+| G42 | Studio browser walkthrough ran in headless Chrome in Claude’s workspace (1440 px and 390 px), not on the Mac | Aditya to repeat the owner walkthrough on the Mac (`npm run studio:dev`) and on a phone after deploying | Open (action: Aditya) |
+| G43 | Rate limits for AI and sign-in are per server instance / per database | Fine for one owner; revisit if more editors are added | Accepted |
+
+## Phase 4 · Coaching bookings — Run 4A (11 Dec 2026)
+
+Site integration: **done and verified locally**. Real-calendar verification (Run 4B): **blocked** — see G44.
+
+### Decisions needed
+
+| ID | Item | What the build does now | Status |
+| --- | --- | --- | --- |
+| D53 | Scheduling provider | Calendly (the brief’s provisional choice; no existing scheduler for Jolene was known). One event type, inline embed + its hosted booking URL. Calendly handles availability, conflicts, confirmation, reminders, rescheduling and cancellation | Provisional — confirm Jolene has no other scheduler |
+| D54 | Configuration | `BOOKING_ENABLED` + `BOOKING_EVENT_URL` per deployment, read at request time, validated (https, `calendly.com`, exactly `/<account>/<event>`, no query/fragment, not a one-off `/d/` link); off by default; separate from Studio content and AI | Decided |
+| D55 | Which buttons book | Intake buttons whose target is still the default `/contact#coaching` go to `#book`; edited destinations and labels are kept; Organisations, My Story and Contact unchanged | Decided |
+| D56 | Booking section | Below the closing text: “Book a free 30-minute introduction”, *Choose a time*, the hosted Calendly link, *Send an enquiry*, and a one-line Calendly cookie notice. No meeting format or location mentioned until Jolene confirms them | Provisional |
+| D57 | Loading | Calendly’s script only after *Choose a time*; space reserved and sized from Calendly’s height message; full width on phones (Calendly needs ≥ 320 px); failure → message with the hosted link and enquiry | Decided |
+| D58 | Previews and confirmation | Studio previews show a placeholder (no calendar, no booking possible). The site never says a booking is confirmed — Calendly’s screen and emails are the confirmation | Decided |
+
+### Gaps
+
+| ID | Gap | Impact / next step | Status |
+| --- | --- | --- | --- |
+| G44 | **Run 4B blocked.** Missing: (1) Jolene’s Calendly account (owner, plan) or confirmation she uses another scheduler; (2) her calendar connected in Calendly through Calendly’s own sign-in screen, and which calendars count as busy and receive new events; (3) the intake event type (30 min, free, one-to-one, `Europe/Amsterdam`, weekly hours, exceptions, minimum notice, buffers, booking window) and a **separate test event type**; (4) Jolene’s choice of meeting format (online / in person in Amsterdam / choice) and meeting details; (5) an authorised test recipient inbox; (6) Jolene’s approval to create test bookings and one test busy hold on her calendar; (7) a private preview deployment (Vercel project, G25) with Preview-only booking variables — or permission to run the test locally; (8) network: Claude’s sandbox cannot reach calendly.com, so the live journey runs in Aditya’s browser | 4B can start as soon as 1–6 exist | Open (blocked) |
+| G45 | Cookies and privacy (Phase 6) | Calendly’s embed sets its own cookies; keep Calendly’s cookie notice on (not hidden), mention Calendly in the site privacy notice, and decide on a consent banner before production | Open (Phase 6) |
+| G46 | Plan features unconfirmed | Inline embed, reminder emails/workflows, branding removal and calendar count depend on the Calendly plan — confirm on Jolene’s account before promising them | Open |
+| G47 | Booking copy | Mentions no format or location; update once Jolene confirms (online / Amsterdam) | Open |
+| G48 | DST and time-zone display | Calendly shows times in the visitor’s zone; verify Amsterdam ↔ Asia/Kolkata and a date near the 29 Mar 2027 clock change in 4B | Open (4B) |
+
+### Update 11 Dec 2026 · Apple account and Apple Calendar
+
+| ID | Item | What the build does now | Status |
+| --- | --- | --- | --- |
+| D59 | Apple Calendar support | Calendly no longer accepts new iCloud Calendar connections (since 20 Aug 2024, per Calendly’s help centre). The site therefore supports **Cal.com** as a second provider: it connects Apple iCloud Calendar with an Apple ID + app-specific password, and has a documented inline embed. The event URL picks the provider (`cal.com/…` or `calendly.com/…`); one provider per deployment, same section, same routing, same fallbacks | Decided — Cal.com recommended if Jolene keeps her calendar in Apple Calendar |
+| D60 | Apple credentials | Jolene enters her Apple ID and an app-specific password in Cal.com’s own settings; nothing Apple-related is stored or seen by this site or by us. The app-specific password can be revoked at appleid.apple.com | Decided |
+
+| ID | Gap | Impact / next step | Status |
+| --- | --- | --- | --- |
+| G49 | Which provider and calendar Jolene uses | If her calendar is Apple (iCloud): Cal.com account + Apple Calendar connected (two-factor on, app-specific password). If Google/Outlook: either provider. Run 4B needs this answer first (adds to G44) | Open (action: Jolene) |
+| G50 | Cal.com plan features | Confirm on her account: inline embed on her plan, reminder emails/workflows, branding, and that confirmations include a calendar invite that opens in Apple Calendar on iPhone/Mac (check in 4B) | Open (4B) |
+| G51 | “Sign in with Apple” for her provider account | Not needed for the calendar connection; whether Cal.com offers Apple sign-in was not verified — she can register with her iCloud email address | Info |
+

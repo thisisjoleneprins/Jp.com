@@ -1,0 +1,24 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import EditorShell from '../../../components/studio/EditorShell.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { getDoc, listDocs, publishIssues } from '../../../lib/server/studio-docs';
+import { SITE_SPECS } from '../../../lib/studio/specs';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const which = Astro.params.which as 'settings' | 'author';
+const spec = SITE_SPECS[which];
+if (!spec) return Astro.redirect('/studio/site', 303);
+const doc = which === 'settings' ? await getDoc('settings', 'settings') : (await listDocs('author'))[0];
+if (!doc) return Astro.redirect('/studio/site', 303);
+const cfg = { kind: which, id: doc.id, fields: spec.fields, doc, issues: publishIssues(which, doc.id, doc.draft), previewUrl: `/studio/preview/${which}/${doc.id}`, publicPath: which === 'author' ? '/blog' : '/' };
+---
+<StudioLayout title={spec.title} owner={owner} wide>
+  <EditorShell title={spec.title} back={{ href: '/studio/site', label: 'Site' }} publicPath={cfg.publicPath} intro={spec.intro} />
+  <script type="application/json" id="editor-config" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')}></script>
+</StudioLayout>
+<script>
+  import { initDocEditor } from '../../../scripts/studio/editors';
+  initDocEditor(JSON.parse(document.getElementById('editor-config')!.textContent!));
+</script>

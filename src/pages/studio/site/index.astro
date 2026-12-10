@@ -1,0 +1,14 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { SITE_SPECS } from '../../../lib/studio/specs';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+---
+<StudioLayout title="Site" owner={owner}>
+  <h1>Site</h1>
+  <div class="cards" style="margin-top:1.5rem">
+    {Object.entries(SITE_SPECS).map(([key, s]) => <a class="card" href={`/studio/site/${key}`}><h2>{s.title}</h2><p>{s.intro}</p></a>)}
+  </div>
+</StudioLayout>

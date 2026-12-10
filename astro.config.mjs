@@ -20,7 +20,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   adapter: onVercel
-    ? vercel({ isr: { bypassToken: process.env.ISR_BYPASS_TOKEN, expiration: 600, exclude: [/^\/studio/, /^\/api\//] } })
+    ? vercel({ isr: { bypassToken: process.env.ISR_BYPASS_TOKEN, expiration: 600, exclude: [/^\/studio/, /^\/api\//, /^\/m\//] }, maxDuration: 60 })
     : node({ mode: 'standalone' }),
   security: {
     checkOrigin: true,
@@ -37,6 +37,13 @@ export default defineConfig({
       STUDIO_OWNER_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       STUDIO_OWNER_PASSWORD_HASH: envField.string({ context: 'server', access: 'secret', optional: true }),
       ISR_BYPASS_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      BLOB_READ_WRITE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      ANTHROPIC_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      AI_PROVIDER: envField.string({ context: 'server', access: 'secret', optional: true }),
+      AI_MODEL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Coaching bookings (Phase 4): read at request time; not secrets, but kept out of the client bundle and the Studio.
+      BOOKING_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
+      BOOKING_EVENT_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: { ssr: { external: ['@electric-sql/pglite'] } },

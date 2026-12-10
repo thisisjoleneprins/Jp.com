@@ -1,0 +1,27 @@
+---
+/** Shared editor frame: title, status, messages, the form area and the Save / Preview / Publish panel. */
+interface Props { title: string; back: { href: string; label: string }; publicPath: string; intro?: string; publishLabel?: string }
+const { title, back, publicPath, intro, publishLabel = 'Publish' } = Astro.props;
+---
+<p><a href={back.href}>← {back.label}</a></p>
+<div class="editor__top">
+  <div>
+    <p class="editor__url">{publicPath}</p>
+    <h1>{title}</h1>
+    {intro && <p class="editor__intro">{intro}</p>}
+  </div>
+  <div class="editor__state"><span id="status-badge" class="badge"></span> <span id="save-state" class="editor__saved" aria-live="polite"></span></div>
+</div>
+<div id="message" class="editor__message" role="status" aria-live="polite"></div>
+<div class="editor__grid">
+  <div id="form" class="editor__main"><p class="field__hint">Loading the editor…</p></div>
+  <aside class="editor__side">
+    <div class="panel">
+      <button type="button" class="btn" id="btn-save">Save draft</button>
+      <button type="button" class="btn" id="btn-preview">Preview</button>
+      <button type="button" class="btn btn--primary" id="btn-publish">{publishLabel}</button>
+      <p class="field__hint">Save keeps your changes private. Publish puts them on the site. <a href={publicPath} target="_blank" rel="noopener">View the live page ↗</a></p>
+    </div>
+    <slot name="side" />
+  </aside>
+</div>

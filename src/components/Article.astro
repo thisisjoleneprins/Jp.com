@@ -8,13 +8,14 @@ import type { Story } from '../lib/schema';
 
 interface Props { story: Story; more: Story[] }
 const { story, more } = Astro.props;
-const author = getAuthor();
-const main = getAsset(story.mainImage);
+const author = await getAuthor();
+const main = await getAsset(story.mainImage);
+const collectionLabel = await getCollectionLabel(story.collection);
 // Short titles overlap the portrait (article export); long titles sit beside it so they stay readable.
 const longTitle = story.title.length > 16;
 // Longest word decides the minimum size on narrow screens so words never split (Playfair Bold ≈ 0.62em per character).
 const longestWord = Math.max(...story.title.split(/\s+/).map((w) => w.length));
-const portrait = story.portraitImage ? getAsset(story.portraitImage) : undefined;
+const portrait = story.portraitImage ? await getAsset(story.portraitImage) : undefined;
 ---
   <article class="article">
     <header class:list={['wrap', 'article__head', { 'article__head--portrait': story.portraitImage, 'article__head--long': longTitle }]}>
@@ -25,7 +26,7 @@ const portrait = story.portraitImage ? getAsset(story.portraitImage) : undefined
         <h1 class="display-1 article__title" style={`--longest:${longestWord}`}>{story.title}</h1>
         {story.subtitle && <p class="headline-4 article__subtitle">{story.subtitle}</p>}
         <p class="article__meta label">
-          <a href={`/blog?collection=${story.collection}`}>{getCollectionLabel(story.collection)}</a>
+          <a href={`/blog?collection=${story.collection}`}>{collectionLabel}</a>
           {story.publishedAt && <time datetime={story.publishedAt}>{new Date(story.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>}
         </p>
       </div>

@@ -1,42 +1,40 @@
 ---
-/** Private preview of the saved draft, rendered with the public article renderer. Owner only, never cached. */
+/** Private preview of the saved draft: the real article page, rendered with the draft through the preview overlay. */
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import StudioLayout from '../../../../layouts/StudioLayout.astro';
 import Article from '../../../../components/Article.astro';
 import * as S from '../../../../lib/schema';
 import { guardPage } from '../../../../lib/server/auth';
 import { getStoryDoc } from '../../../../lib/server/studio-stories';
+import { existingImages } from '../../../../lib/server/studio-assets';
+import { setPreview } from '../../../../lib/server/request-store';
 import { getPublishedStories, storyAssetRefs } from '../../../../lib/stories';
-import { getAsset } from '../../../../lib/content';
 export const prerender = false;
 const owner = await guardPage(Astro);
 if (owner instanceof Response) return owner;
 const doc = await getStoryDoc(Astro.params.id ?? '');
 if (!doc) return Astro.redirect('/studio/stories', 303);
-const draft = { ...doc.draft, excerpt: doc.draft.excerpt || ' ', body: (doc.draft.body ?? []).filter((b: any) => (b.text ?? b.items?.join('') ?? 'x').trim()) };
+const draft = { ...doc.draft, status: 'published', excerpt: doc.draft.excerpt || ' ', body: (doc.draft.body ?? []).filter((b: any) => (b.text ?? b.items?.join('') ?? 'x').trim()) };
 const parsed = S.story.safeParse(draft);
 let problems: string[] = parsed.success ? [] : parsed.error.issues.map((i) => (i.path[0] === 'mainImage' ? 'Choose a main image.' : i.path[0] === 'body' ? 'Add at least one paragraph.' : `${String(i.path[0])}: ${i.message}`));
-if (parsed.success) for (const ref of storyAssetRefs(parsed.data)) { try { getAsset(ref); } catch { problems.push(`Unknown image ${ref}`); } }
+if (parsed.success) { const refs = storyAssetRefs(parsed.data); const known = await existingImages(refs); problems.push(...refs.filter((r) => !known.has(r)).map((r) => `Unknown image ${r}`)); }
 problems = [...new Set(problems)];
-const more = problems.length ? [] : (await getPublishedStories()).filter((s) => s.id !== doc.id).slice(0, 2);
-const status = !doc.isPublished ? 'Draft · not public' : doc.publishedVersion !== doc.version ? 'Unpublished changes · the live story is unchanged' : 'Same as the live story';
+let story: S.Story | undefined, more: S.Story[] = [];
+if (!problems.length && parsed.success) {
+  setPreview({ docs: new Map([[`story:${doc.id}`, parsed.data]]), kinds: new Set(), draftAssets: true, bar: { label: `${!doc.isPublished ? 'draft story' : doc.publishedVersion !== doc.version ? 'unpublished changes (the live story is unchanged)' : 'same as the live story'} · saved version ${doc.version}`, back: `/studio/stories/${doc.id}` } });
+  const all = await getPublishedStories();
+  story = all.find((s) => s.id === doc.id);
+  more = all.filter((s) => s.id !== doc.id).slice(0, 2);
+}
 ---
-{problems.length || !parsed.success ? (
+{!story ? (
   <StudioLayout title="Preview" owner={owner}>
     <p><a href={`/studio/stories/${doc.id}`}>← Back to the editor</a></p>
     <h1>Preview not available yet</h1>
     <div class="notice notice--warn"><p>To preview this story:</p><ul>{problems.map((p) => <li>{p}</li>)}</ul></div>
   </StudioLayout>
 ) : (
-  <BaseLayout title={`Preview: ${parsed.data.title}`} description={parsed.data.excerpt} image={parsed.data.mainImage}>
-    <div class="preview-bar" role="status">
-      <strong>Preview</strong> · {status} · saved version {doc.version}
-      <a href={`/studio/stories/${doc.id}`}>Back to the editor</a>
-    </div>
-    <Article story={parsed.data} more={more} />
+  <BaseLayout title={`Preview: ${story.title}`} description={story.excerpt} image={story.mainImage}>
+    <Article story={story} more={more} />
   </BaseLayout>
 )}
-<style is:global>
-  .preview-bar { position: sticky; top: 0; z-index: 60; background: #a86b00; color: #fff; padding: .6rem 1rem; font-size: .9rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-  .preview-bar a { color: #fff; text-decoration: underline; }
-</style>

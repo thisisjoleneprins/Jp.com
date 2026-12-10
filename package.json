@@ -23,7 +23,10 @@
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local dist/server/entry.mjs",
     "studio:owner": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/studio/set-owner.mjs",
     "test:studio": "node scripts/studio/journey-test.mjs",
-    "studio:dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/studio/dev.mjs"
+    "studio:dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/studio/dev.mjs",
+    "test:3b": "node scripts/studio/acceptance-3b.mjs",
+    "test:4a": "node scripts/studio/booking-4a.mjs",
+    "test:4a:browser": "node scripts/studio/booking-browser-4a.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",
@@ -32,12 +35,16 @@
     "@neon/config": "^1.14.17",
     "@neon/env": "^2.1.20",
     "@neondatabase/serverless": "^1.2.2",
-    "astro": "^7.5.0"
+    "@vercel/blob": "^2.9.0",
+    "astro": "^7.5.0",
+    "mammoth": "^1.13.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.15.0",
+    "playwright-core": "^1.65.2",
     "typescript": "^6.0.3"
   }
 }

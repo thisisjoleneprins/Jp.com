@@ -1,0 +1,144 @@
+---
+/**
+ * "Book a free 30-minute introduction" (Phase 4). The provider's script (Calendly or Cal.com) loads only when the
+ * visitor presses "Choose a time"; the hosted booking page and the email enquiry stay available throughout. The site
+ * never confirms a booking: the provider's own screen and email are the confirmation. Previews never load a calendar.
+ */
+import { DEFAULT_INTAKE_HREF, type BookingConfig } from '../lib/booking';
+interface Props { config: Extract<BookingConfig, { enabled: true }>; preview: boolean }
+const { config, preview } = Astro.props;
+const p = config.provider;
+---
+<section id="book" class="wrap section booking" aria-labelledby="book-title" data-booking={preview ? 'preview' : 'enabled'} tabindex="-1">
+  <div class="text-col booking__intro">
+    <h2 id="book-title" class="display-2 booking__title">Book a free 30-minute introduction</h2>
+    <p class="body-l">Choose a time that suits you. The calendar is run by {p.name}, which sends the confirmation and lets you reschedule or cancel.</p>
+    {preview ? (
+      <p class="booking__preview body-m" role="note"><strong>Preview:</strong> the live page shows the booking calendar here. It isn’t loaded in previews, so no booking can be made from this page. Booking page: <code>{config.url}</code></p>
+    ) : (
+      <div class="booking__actions">
+        <button class="btn booking__open" type="button" aria-controls="booking-calendar" aria-expanded="false"
+          data-provider={p.id} data-url={config.url} data-script={p.script} data-origin={p.frameOrigin} data-cal-link={config.calLink} data-name={p.name}>Choose a time</button>
+        <a class="text-link booking__hosted" href={config.url} target="_blank" rel="noopener">Open the booking page on {p.name}<span class="visually-hidden"> (opens in a new tab)</span> ↗</a>
+      </div>
+    )}
+    <p class="body-m booking__enquiry">Prefer email, or can’t find a time that works? <a class="text-link" href={DEFAULT_INTAKE_HREF}>Send an enquiry</a>.</p>
+    {!preview && <p class="body-s booking__privacy">Choosing a time loads {p.name}’s scheduler, which uses its own cookies (<a href={p.privacy} target="_blank" rel="noopener">{p.name} privacy notice</a>).</p>}
+  </div>
+  {!preview && (
+    <div id="booking-calendar" class:list={['booking__calendar', `booking__calendar--${p.id}`]} role="region" aria-label={`Booking calendar (${p.name})`} hidden>
+      <p class="booking__status body-m" role="status" aria-live="polite"></p>
+      <div class="booking__frame"></div>
+    </div>
+  )}
+</section>
+
+<style>
+  .booking { border-top: 1px solid var(--line); }
+  .booking:focus { outline: none; }
+  .booking__intro { display: grid; gap: 1.25rem; justify-items: start; }
+  .booking__title { max-width: 16ch; }
+  .booking__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+  .booking__privacy, .booking__enquiry { color: var(--grey); }
+  .booking__privacy a { text-decoration: underline; text-underline-offset: .2em; }
+  .booking__preview { background: var(--sand); padding: 1rem 1.25rem; border-left: 4px solid #a86b00; }
+  .booking__preview code { word-break: break-all; }
+  .booking__calendar { margin-top: clamp(2rem, 4vw, 3rem); width: 100%; max-width: 64rem; margin-inline: auto; }
+  .booking__frame { width: 100%; min-width: 0; }
+  .booking__calendar.is-loading .booking__frame, .booking__calendar.is-ready .booking__frame { height: var(--booking-h, 760px); }
+  .booking__frame :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .booking__frame :global(.calendly-inline-widget), .booking__frame :global(.calendly-spinner) { width: 100%; height: 100%; }
+  .booking__calendar.is-failed .booking__frame { display: none; }
+  /* Cal.com's inline embed sizes its own frame to the content: reserve space only while it loads. */
+  .booking__calendar--calcom.is-loading .booking__frame { height: 640px; }
+  .booking__calendar--calcom.is-ready .booking__frame { height: auto; min-height: 480px; }
+  /* Calendly needs at least 320 px: on phones the scheduler runs edge to edge. */
+  @media (max-width: 47.99rem) {
+    .booking__calendar { margin-inline: calc(-1 * var(--gutter)); width: calc(100% + 2 * var(--gutter)); }
+    .booking__calendar .booking__status { padding-inline: var(--gutter); }
+    .booking__calendar.is-loading .booking__frame, .booking__calendar.is-ready .booking__frame { height: var(--booking-h, 1100px); }
+    .booking__calendar--calcom.is-ready .booking__frame { height: auto; }
+  }
+</style>
+
+<script>
+  // Load the provider's documented inline embed on demand. No request reaches the provider before the visitor asks.
+  const btn = document.querySelector<HTMLButtonElement>('.booking__open');
+  const box = document.getElementById('booking-calendar');
+  if (btn && box) {
+    const { provider, url = '', script = '', origin = '', calLink = '', name = 'the provider' } = btn.dataset;
+    const label = `Booking calendar (${name})`;
+    const frame = box.querySelector<HTMLElement>('.booking__frame')!;
+    const status = box.querySelector<HTMLElement>('.booking__status')!;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const fail = () => {
+      clearTimeout(timer);
+      box.classList.remove('is-loading', 'is-ready'); box.classList.add('is-failed');
+      status.innerHTML = `The calendar couldn’t load here. Use <a class="text-link" href="${url}" target="_blank" rel="noopener">the booking page on ${name}</a> or <a class="text-link" href="/contact#coaching">send an enquiry</a>.`;
+      btn.disabled = false; btn.textContent = 'Try again';
+    };
+    // The embedded frame may sit inside the provider's shadow DOM: find it, name it, mark the calendar ready.
+    const findFrame = (): HTMLIFrameElement | null => frame.querySelector('iframe') ?? [...frame.querySelectorAll<HTMLElement>('*')].map((e) => e.shadowRoot?.querySelector('iframe')).find(Boolean) ?? null;
+    const ready = () => {
+      const iframe = findFrame();
+      if (!iframe) return false;
+      iframe.title = label; clearTimeout(timer);
+      box.classList.replace('is-loading', 'is-ready'); status.textContent = ''; btn.textContent = 'Calendar opened below';
+      return true;
+    };
+    const watchForFrame = () => {
+      const obs = new MutationObserver(() => { if (ready()) obs.disconnect(); });
+      obs.observe(frame, { childList: true, subtree: true });
+      timer = setTimeout(() => { obs.disconnect(); if (!ready()) fail(); }, 15000);
+    };
+    const loadScript = (src: string) => new Promise<void>((resolve, reject) => {
+      const s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = () => resolve(); s.onerror = () => { s.remove(); reject(new Error('blocked')); };
+      document.head.append(s);
+    });
+    async function openCalendly() {
+      const w = window as any;
+      if (!w.Calendly) await loadScript(script);
+      if (!w.Calendly?.initInlineWidget) throw new Error('no widget');
+      frame.replaceChildren(); watchForFrame();
+      w.Calendly.initInlineWidget({ url, parentElement: frame });
+      ready();
+    }
+    async function openCalcom() {
+      const w = window as any;
+      if (!w.Cal) {
+        // Cal.com's documented embed snippet: a small queue that loads embed.js and replays the calls.
+        await new Promise<void>((resolve, reject) => {
+          (function (C: any, A: string, L: string) {
+            const p = (a: any, ar: any) => a.q.push(ar); const d = C.document;
+            C.Cal = C.Cal || function (this: unknown) {
+              const cal = C.Cal; const ar = arguments;
+              if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; const s = d.head.appendChild(d.createElement('script')); s.src = A; s.onload = () => resolve(); s.onerror = () => { s.remove(); reject(new Error('blocked')); }; cal.loaded = true; }
+              if (ar[0] === L) { const api: any = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === 'string') { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ['initNamespace', namespace]); } else p(cal, ar); return; }
+              p(cal, ar);
+            };
+          })(w, script, 'init');
+          w.Cal('init', { origin });
+        });
+      }
+      frame.replaceChildren(); watchForFrame();
+      w.Cal('on', { action: 'linkFailed', callback: fail });
+      w.Cal('on', { action: 'linkReady', callback: () => ready() });
+      w.Cal('inline', { elementOrSelector: frame, calLink, layout: 'month_view' });
+    }
+    // Calendly reports its content height; use it so the scheduler never needs an inner scroll bar.
+    window.addEventListener('message', (e) => {
+      if (provider !== 'calendly' || e.origin !== origin || e.data?.event !== 'calendly.page_height') return;
+      const h = parseInt(e.data?.payload?.height, 10);
+      if (h > 300 && h < 3000) box.style.setProperty('--booking-h', `${h}px`);
+    });
+    btn.addEventListener('click', async () => {
+      box.hidden = false; box.classList.remove('is-failed', 'is-ready'); box.classList.add('is-loading');
+      btn.setAttribute('aria-expanded', 'true'); btn.disabled = true; btn.textContent = 'Loading the calendar…';
+      status.textContent = 'Loading the calendar…';
+      try { await (provider === 'calcom' ? openCalcom() : openCalendly()); } catch { fail(); }
+    });
+    const focusSection = () => { if (location.hash === '#book') document.getElementById('book')?.focus({ preventScroll: true }); };
+    focusSection(); window.addEventListener('hashchange', focusSection);
+  }
+</script>

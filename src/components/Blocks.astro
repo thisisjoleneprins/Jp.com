@@ -7,6 +7,8 @@ const { blocks, variant = 'article' } = Astro.props;
 // Group consecutive text blocks so figures can break out of the reading column.
 type Group = { kind: 'text'; blocks: Block[] } | { kind: 'figure'; block: Extract<Block, { type: 'figure' }> };
 const groups: Group[] = [];
+const creditOf = new Map<string, string | undefined>();
+for (const b of blocks) if (b.type === 'figure') for (const id of b.images) creditOf.set(id, (await getAsset(id)).credit);
 for (const b of blocks) {
   if (b.type === 'figure') groups.push({ kind: 'figure', block: b });
   else if (groups.at(-1)?.kind === 'text') (groups.at(-1) as { blocks: Block[] }).blocks.push(b);
@@ -31,9 +33,9 @@ for (const b of blocks) {
           <Picture id={id} sizes={g.block.layout === 'pair' ? (i === 0 ? '(min-width: 48rem) 66vw, 100vw' : '(min-width: 48rem) 34vw, 100vw') : '100vw'} />
         ))}
       </div>
-      {g.block.images.some((id) => getAsset(id).credit) && (
+      {g.block.images.some((id) => creditOf.get(id)) && (
         <figcaption class="body-s block-figure__credit text-col">
-          Images: {g.block.images.map((id) => getAsset(id).credit).filter(Boolean).join(' · ')}
+          Images: {g.block.images.map((id) => creditOf.get(id)).filter(Boolean).join(' · ')}
         </figcaption>
       )}
     </figure>

@@ -15,12 +15,22 @@ const error = Astro.url.searchParams.get('error');
   <form class="new" method="post" action="/api/studio/stories">
     <div class="field"><label for="title">Title</label><input id="title" name="title" type="text" required maxlength="200" autocomplete="off" /></div>
     <div class="field"><label for="collection">Collection</label>
-      <select id="collection" name="collection" required>{collections().map((c) => <option value={c.key}>{c.label}</option>)}</select>
+      <select id="collection" name="collection" required>{(await collections()).map((c) => <option value={c.key}>{c.label}</option>)}</select>
     </div>
     <div><button class="btn btn--primary" type="submit">Create draft</button></div>
   </form>
+  <h2 class="or">…or import a story from Word</h2>
+  <form class="new" method="post" action="/api/studio/stories/import" enctype="multipart/form-data">
+    <div class="field"><label for="docx">Word file (.docx)</label><p class="field__hint">Headings, quotes, lists and footnotes are kept. Photos aren’t imported — choose them from the library afterwards. From Pages: File → Export To → Word.</p><input id="docx" name="file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required /></div>
+    <div class="field"><label for="import-title">Title <span class="field__hint">(optional — taken from the document if empty)</span></label><input id="import-title" name="title" type="text" maxlength="200" /></div>
+    <div class="field"><label for="import-collection">Collection</label>
+      <select id="import-collection" name="collection" required>{(await collections()).map((c) => <option value={c.key}>{c.label}</option>)}</select>
+    </div>
+    <div><button class="btn" type="submit">Import as draft</button></div>
+  </form>
 </StudioLayout>
 <style>
+  .or { margin-top: 2rem; }
   .sub { color: var(--grey); margin: .5rem 0 1.5rem; max-width: 40rem; }
   .new { display: grid; gap: 1.1rem; max-width: 36rem; background: var(--white); border: 1px solid var(--line); padding: 1.5rem; margin-top: 1rem; }
 </style>

@@ -1,0 +1,131 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { getImage, usage } from '../../../lib/server/studio-images';
+import { pick } from '../../../lib/media';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const doc = await getImage(Astro.params.id ?? '');
+if (!doc) return Astro.redirect('/studio/images', 303);
+const used = await usage(doc.id);
+const a = doc.draft;
+const big = a.sources.webp ? pick(a, 'webp', 1200) : pick(a, 'jpg', 1200);
+const editPath = (u: { kind: string; id: string }) => ({ story: `/studio/stories/${u.id}`, page: `/studio/pages/${u.id}`, gallery_pair: '/studio/gallery', media_entry: '/studio/press', settings: '/studio/site/settings', author: '/studio/site/author' } as Record<string, string>)[u.kind] ?? '/studio';
+const cfg = { id: doc.id, w: a.width, h: a.height, version: doc.version, isPublished: doc.isPublished, publishedVersion: doc.publishedVersion, alt: a.alt, credit: a.credit ?? '', focus: a.focus ?? { x: 50, y: 50 }, isPhoto: a.kind === 'image', live: used.some((u) => u.live) };
+---
+<StudioLayout title={a.alt || doc.id} owner={owner} wide>
+  <p><a href="/studio/images">← Images</a></p>
+  <div class="editor__top"><div><p class="editor__url">{doc.id}{a.upload && ` · uploaded ${a.upload.filename}`}</p><h1>Image</h1></div>
+    <div class="editor__state"><span id="status-badge" class="badge"></span> <span id="save-state" class="editor__saved"></span></div></div>
+  <div id="message" class="editor__message" role="status" aria-live="polite"></div>
+  <div class="editor__grid">
+    <div class="editor__main">
+      <div class="focus" id="focus" title="Click to set the focus point">
+        <img src={big} alt={a.alt} width={a.width} height={a.height} style={`background:${a.color ?? '#ddd'}`} />
+        <span class="focus__dot" id="dot" aria-hidden="true"></span>
+      </div>
+      <p class="field__hint">{a.width} × {a.height} px. <strong>Focus point:</strong> click the part of the photo that must stay visible when it is cropped (for example on phones). The previews below show the effect.</p>
+      <div class="crops" aria-label="Crop previews">
+        {[['Phone (tall)', '9/16'], ['Card (portrait)', '4/5'], ['Banner (wide)', '21/9']].map(([label, r]) => (
+          <figure><div class="crop" style={`aspect-ratio:${r}`}><img src={pick(a, a.sources.webp ? 'webp' : 'jpg', 480)} alt="" class="crop__img" /></div><figcaption class="field__hint">{label}</figcaption></figure>
+        ))}
+      </div>
+      <div class="field" data-path="alt"><label for="alt">Description (alt text)</label><p class="field__hint">What the photo shows, in one sentence. Read aloud to blind visitors and shown if the image can’t load.</p><textarea id="alt" rows="2" maxlength="300"></textarea><p class="field__error"></p></div>
+      <div class="field"><label for="credit">Credit <span class="field__hint">(optional)</span></label><input id="credit" type="text" maxlength="200" /></div>
+    </div>
+    <aside class="editor__side">
+      <div class="panel">
+        <button class="btn" type="button" id="btn-save">Save draft</button>
+        <button class="btn btn--primary" type="button" id="btn-publish">Publish</button>
+        <p class="field__hint">Publishing updates this image everywhere it is used.</p>
+      </div>
+      <div class="panel">
+        <strong>Replace the photo</strong>
+        <p class="field__hint">Keeps the description, credit and focus point. If the new file can’t be used, the current photo stays.</p>
+        <input type="file" id="replace-file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,.heic" aria-label="New photo" />
+        <label class="field--check"><input type="checkbox" id="keep-shape" checked /> Keep the current shape ({a.width}×{a.height})</label>
+        <button class="btn" type="button" id="btn-replace">Replace</button>
+      </div>
+      <div class="panel">
+        <strong>Used in</strong>
+        {used.length ? <ul class="used">{used.map((u) => <li><a href={editPath(u)}>{u.title}</a> <span class="field__hint">({u.kind.replace('_', ' ')}{u.live ? ', live' : ', draft'})</span></li>)}</ul> : <p class="field__hint">Not used anywhere.</p>}
+        <button class="btn btn--danger" type="button" id="btn-delete" disabled={used.length > 0}>Delete image</button>
+        {used.length > 0 && <p class="field__hint">Images that are in use can’t be deleted.</p>}
+      </div>
+    </aside>
+  </div>
+  <script type="application/json" id="image-config" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')}></script>
+</StudioLayout>
+<script>
+  import { call, esc, liveText, prepareUpload, sessionEndedHtml } from '../../../scripts/studio/api';
+  const cfg = JSON.parse(document.getElementById('image-config')!.textContent!);
+  const $ = (id: string) => document.getElementById(id)!;
+  const alt = $('alt') as HTMLTextAreaElement, credit = $('credit') as HTMLInputElement, msg = $('message');
+  alt.value = cfg.alt; credit.value = cfg.credit;
+  let focus = cfg.focus, version = cfg.version, dirty = false, state = { isPublished: cfg.isPublished, publishedVersion: cfg.publishedVersion };
+  const say = (kind: string, html: string) => { msg.className = `editor__message ${kind ? `notice notice--${kind}` : ''}`; msg.innerHTML = html; };
+  const status = () => {
+    const st = !state.isPublished ? 'draft' : state.publishedVersion !== version ? 'changed' : 'published';
+    $('status-badge').className = `badge badge--${st}`;
+    $('status-badge').textContent = { draft: 'Not published', published: 'Published', changed: 'Changes not yet live' }[st]!;
+    $('save-state').textContent = dirty ? 'Unsaved changes' : '';
+  };
+  const drawFocus = () => {
+    ($('dot') as HTMLElement).style.left = `${focus.x}%`; ($('dot') as HTMLElement).style.top = `${focus.y}%`;
+    document.querySelectorAll<HTMLImageElement>('.crop__img').forEach((i) => (i.style.objectPosition = `${focus.x}% ${focus.y}%`));
+  };
+  $('focus').addEventListener('click', (e) => {
+    const r = ($('focus').querySelector('img') as HTMLImageElement).getBoundingClientRect();
+    focus = { x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) };
+    dirty = true; drawFocus(); status();
+  });
+  alt.oninput = credit.oninput = () => { dirty = true; status(); };
+  window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+  const fail = (r: any, action: string) => r.status === 401 ? say('error', sessionEndedHtml(action)) : say('error', esc(r.json.error ?? 'Something went wrong.'));
+  async function save() {
+    const r = await call(`/api/studio/images/${cfg.id}`, 'PUT', { version, alt: alt.value, credit: credit.value, focus });
+    if (r.status !== 200) { fail(r, 'Save draft'); return false; }
+    version = r.json.doc.version; state = { isPublished: r.json.doc.isPublished, publishedVersion: r.json.doc.publishedVersion }; dirty = false; status();
+    say(state.isPublished ? 'warn' : '', state.isPublished ? 'Saved. Press Publish to update the image on the site.' : 'Saved.');
+    return true;
+  }
+  $('btn-save').onclick = () => void save();
+  $('btn-publish').onclick = async () => {
+    if (dirty && !(await save())) return;
+    const r = await call(`/api/studio/images/${cfg.id}/publish`, 'POST', { version });
+    if (r.status !== 200) return fail(r, 'Publish');
+    version = r.json.doc.version; state = { isPublished: true, publishedVersion: r.json.doc.publishedVersion }; status();
+    const l = liveText(r.json.live); say(l.kind, `Published.${l.extra}`);
+  };
+  $('btn-replace').onclick = async () => {
+    const f = ($('replace-file') as HTMLInputElement).files?.[0];
+    if (!f) return say('error', 'Choose the new photo first.');
+    if (dirty && !(await save())) return;
+    say('', 'Uploading and making the web versions…');
+    try {
+      const fd = new FormData(); fd.append('file', await prepareUpload(f)); fd.append('version', String(version));
+      if (($('keep-shape') as HTMLInputElement).checked) fd.append('aspect', `${cfg.w}:${cfg.h}`);
+      const r = await call(`/api/studio/images/${cfg.id}/replace`, 'POST', fd);
+      if (r.status !== 200) return fail(r, 'Replace');
+      dirty = false; location.reload();
+    } catch (e) { say('error', esc((e as Error).message) + ' The current image is unchanged.'); }
+  };
+  $('btn-delete').onclick = async () => {
+    if (!confirm('Delete this image for good? This can’t be undone.')) return;
+    const r = await call(`/api/studio/images/${cfg.id}`, 'DELETE');
+    if (r.status === 200) { location.href = '/studio/images'; return; }
+    fail(r, 'Delete');
+  };
+  drawFocus(); status();
+</script>
+<style>
+  .focus { position: relative; cursor: crosshair; align-self: start; }
+  .focus { max-width: 44rem; }
+  .focus img { width: 100%; height: auto; display: block; }
+  .focus__dot { position: absolute; width: 1.6rem; height: 1.6rem; margin: -.8rem 0 0 -.8rem; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #140404, 0 2px 8px rgba(0,0,0,.5); pointer-events: none; }
+  .crops { display: grid; grid-template-columns: .6fr 1fr 2fr; gap: .75rem; align-items: end; }
+  .crop { overflow: hidden; background: #eee; }
+  .crop__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .used { display: grid; gap: .3rem; padding-left: 1.1rem; font-size: .9rem; }
+</style>

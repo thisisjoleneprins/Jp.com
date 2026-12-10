@@ -1,25 +1,6 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Picture from '../components/Picture.astro';
-import { getPage } from '../lib/content';
-const page = getPage('my-story');
+import MyStory from '../views/MyStory.astro';
+// Rendered on request from the published revisions in the database; cached by Vercel ISR and refreshed on publish.
+export const prerender = false;
 ---
-<BaseLayout title="My Story" description={page.metaDescription} image={page.image}>
-  <header class="wrap story-head">
-    <h1 class="display-1">{page.title}</h1>
-  </header>
-  <figure class="story-image"><Picture id={page.image} loading="eager" fetchpriority="high" sizes="100vw" /></figure>
-  <div class="wrap section">
-    <div class="text-col prose">
-      {page.paragraphs.map((p) => <p>{p}</p>)}
-      <div class="story-ctas">
-        {page.ctas.map((c) => <a class="btn" href={c.href}>{c.label}</a>)}
-      </div>
-    </div>
-  </div>
-</BaseLayout>
-<style>
-  .story-head { text-align: center; padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem); }
-  .story-image :global(img) { width: 100%; height: clamp(22rem, 48vw, 44rem); object-fit: cover; object-position: 50% 30%; }
-  .story-ctas { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 3rem !important; }
-</style>
+<MyStory />

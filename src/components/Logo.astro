@@ -1,7 +1,7 @@
 ---
 import { getSettings } from '../lib/content';
 interface Props { inverted?: boolean }
-const { brand } = getSettings();
+const { brand } = await getSettings();
 const { inverted = false } = Astro.props;
 ---
 <span class:list={['logo', { 'logo--inverted': inverted }]}>

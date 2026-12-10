@@ -104,3 +104,54 @@ Home (expanded slider, gallery mosaic in the export’s mixed-width style), blog
 - Lighthouse, Home mobile on the local Node server (no compression): 98, LCP 2.3 s, CLS 0, TBT 0 (G33).
 - Deferred to staging (G30): ISR refresh on Vercel, Neon HTTP driver in Vercel functions, preview-deployment protection.
 
+## Milestone 3B · Full Studio (10 Dec 2026)
+
+- Data layer: every public page now reads published content from the database per request (one query per kind per request); the 3A journey still passes 75/75 and the seed/import check 9/9 on the new layer.
+- `npm run test:3b` (built Node server, throwaway database and media folder, AI test adapter): **100/100**. Baseline (all public routes 200, coaching tiles and contact emails rendered from the database, 22 gallery pairs in order) · owner-only access for 10 new Studio pages and 11 new API calls · homepage image: upload → private file (404 to visitors) → draft preview → publish refused without alt text → alt/credit/focus → published with the page, file public and immutable, focus applied · coaching tile title/intro/expanded text (ids, buttons preserved; tile count fixed) · gallery: reorder, public order unchanged until publish, credits retained, hide a pair, mismatched shapes refused, “match the shape” crop, paired image replaced · media entry title and issue link (held entries stay off) · new blog from Word with heading/quote recognised, main image and photo pair, search and listing · AI: labelled suggestion, asking changes nothing, accepted suggestion published, second suggestion discarded, a suggestion that drops a link refused · menu order/labels, footer, author bio on articles (brand, site URL, collection keys preserved) · stale saves (409), invalid email saved-but-flagged and publish refused, unknown image and wrong types refused, fake and tiny uploads refused, failed replacement keeps the original, delete refused while live (with where-used), unused upload deleted with its files · restart: edits, files and session persist.
+- Browser walkthrough (headless Chrome, 1440 px and 390 px): **35/35**, 0 console errors — upload in the library dialog, preview tab, publish, AI accept (labelled) and discard, gallery reorder, press edit, Word import with a photo pair, focus point with crop previews, an edit made on a phone, and all seven public routes with no horizontal overflow on desktop and phone.
+- Speed (local Node server, no compression): Home mobile 98, LCP 2.3 s, CLS 0, TBT 0, server response 20 ms — unchanged from 3A.
+- Simulated Vercel build: 9 public routes cached (ISR); `/studio`, `/api`, previews and `/m` excluded; functions on Node 22 with 60 s max duration; `/media` immutable.
+- Deferred to staging: real AI call (G36), Vercel Blob (G37), sharp inside Vercel functions (G39), ISR refresh (G30).
+
+### Owner walkthrough (plain English, for Jolene)
+
+1. Go to `/studio` and sign in. The overview shows each area and anything that isn’t live yet.
+2. **Change a photo:** open the page (e.g. Pages → Home), press *Change* under the image, upload a photo, describe it, press *Upload*. Press *Preview* to see it, then *Publish*.
+3. **Keep the subject in view on phones:** Images → click the photo → click the important part of the picture → *Publish*.
+4. **Edit text:** type in any field. Want help? Press **✦ Suggest**, pick “Shorten this” (or write your own instruction), then *Use suggestion* or *Discard*. Nothing is saved until you press *Save draft* or *Publish*.
+5. **Gallery:** open a pair, use *Move up / Move down*, untick *Show on the site* to hide one, then *Publish gallery*.
+6. **New story:** Stories → New story → write it, or *Import from Word*. Add photos with *Photos*, choose a main image, write a short excerpt, *Publish*.
+7. **Take something offline:** Unpublish a story, or untick *Show on the site* for a gallery pair or press item and publish.
+
+## Phase 4 · Coaching bookings (11 Dec 2026)
+
+**Site integration (Run 4A): verified locally.** Provider Calendly (provisional). Baseline before Phase 4: 3B work uncommitted in the working tree (preserved).
+
+| Check | Result |
+| --- | --- |
+| Configuration absent, disabled, missing URL, 5 invalid URLs (http, other host, account page, query, one-off link, injection) | Coaching and Contact render; all intake CTAs → `/contact#coaching`; no booking section, no scheduler URL or script (`npm run test:4a`) |
+| Valid test event (`https://calendly.com/jp-test-account/intro-30`, never fetched) | Individuals, Artists & Creatives, closing → `#book`; Organisations → `/contact#organisations`; Studio-edited custom target (`/my-story`) and edited label kept — in preview and after publishing; booking off again restores contact CTAs |
+| Initial load and navigation | 0 scheduler requests on Home, My Story, Blog, an article, Contact, Media and on Coaching before activation; Studio preview: placeholder only, 0 requests |
+| Activation / blocked script | Enter on *Choose a time* loads the script and event; region and frame named “Booking calendar (Calendly)”; 820 px reserved from the provider’s height message; blocked script → message with hosted link + enquiry and *Try again*; hosted link opens the event page without the script; no confirmation wording on the site |
+| Desktop 1440 px and phone 390 px | Keyboard reachable, focus moves to the section, no horizontal overflow; scheduler 390 px wide on the phone (edge to edge) |
+| Existing features | `npm run check` 0 errors, 0 problems · `npm run build` ok · `test:3b` 100/100 · `test:studio` 75/75 · `db:test` 9/9 · `/blog` and `/search-index.json` (29 stories) ok · Vercel build: `/coaching` still ISR-cached |
+
+Totals: `test:4a` 61/61, `test:4a:browser` 18/18 (Chrome, intercepted fixture in the test file only).
+
+**Real-calendar verification (Run 4B): not started — blocked** (decisions-and-gaps G44 lists exactly what is needed).
+
+### Owner walkthrough (Calendly, for Jolene)
+
+- **Available hours:** Calendly → *Availability* → set your weekly hours (and time zone `Europe/Amsterdam`) for the intake event.
+- **Block a day:** Calendly → *Availability* → *Date-specific hours* → choose the day → mark it unavailable. Busy events in your connected calendar block times automatically.
+- **Manage a booking:** Calendly → *Meetings* (scheduled events) → open the booking → reschedule or cancel; the invitee gets Calendly’s email. Invitees can also use the links in their confirmation email.
+- **Turn booking off on the site:** ask Aditya to set `BOOKING_ENABLED=false` and redeploy — the Coaching buttons go back to the contact page.
+
+### Update 11 Dec 2026 · Apple Calendar (Cal.com)
+
+- Cal.com added as a second provider for Apple accounts (Calendly can’t connect new iCloud calendars). Same section, routing and fallbacks; the embed loads Cal.com’s documented snippet only after *Choose a time*.
+- `npm run test:4a`: **93/93** (adds valid Cal.com personal and team events, four invalid Cal.com URLs, Studio status “on (Cal.com)”, preview placeholder). `npm run test:4a:browser`: **24/24** (adds Cal.com activation by keyboard with the frame named inside its shadow DOM, blocked script, phone 390 px). Re-run: `test:3b` 100/100, `test:studio` 75/75, `db:test` 9/9, `check` 0 errors.
+- Real Apple/iCloud calendar not tested (no account; G44, G49).
+
+**Owner walkthrough (Cal.com):** *Availability* → set weekly hours and time zone `Europe/Amsterdam`; *Date overrides* → pick a day → mark unavailable to block it; busy events in the connected Apple Calendar block times automatically. *Bookings* → *Upcoming* → open a booking to reschedule or cancel (the invitee gets Cal.com’s email). To connect or change the Apple Calendar: *Settings → Calendars*.
+

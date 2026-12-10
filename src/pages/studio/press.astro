@@ -1,0 +1,22 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+import EditorShell from '../../components/studio/EditorShell.astro';
+import { guardPage } from '../../lib/server/auth';
+import { listDocs, publishIssues } from '../../lib/server/studio-docs';
+import { MEDIA_ITEM } from '../../lib/studio/specs';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const docs = await listDocs('media_entry');
+const issues = Object.fromEntries(docs.filter((d) => d.draft.status === 'published').map((d) => [d.id, publishIssues('media_entry', d.id, d.draft)]).filter(([, v]) => Object.keys(v as object).length));
+const cfg = { kind: 'media_entry', fields: MEDIA_ITEM, docs, issues, previewUrl: '/studio/preview/media_entry/all', publicPath: '/media' };
+---
+<StudioLayout title="Press & media" owner={owner} wide>
+  <EditorShell title="Press & media" back={{ href: '/studio', label: 'Overview' }} publicPath="/media" intro="Articles, interviews, magazine issues and list features on the Media page. Items with a date are shown newest first." publishLabel="Publish list" />
+  <script type="application/json" id="editor-config" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')}></script>
+</StudioLayout>
+<script>
+  import { initCollectionEditor } from '../../scripts/studio/editors';
+  const cfg = JSON.parse(document.getElementById('editor-config')!.textContent!);
+  initCollectionEditor({ ...cfg, itemLabel: 'Item', reorder: true, title: (d: any) => [d.outlet, d.title].filter(Boolean).join(' · '), blank: () => ({ kind: 'article', outlet: '', title: '', url: '' }) });
+</script>

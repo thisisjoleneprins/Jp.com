@@ -6,6 +6,7 @@ interface Props { story: Story; index: number; feature?: boolean; headingLevel?:
 const { story, index, feature = false, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 const num = String(index + 1).padStart(2, '0');
+const collectionLabel = await getCollectionLabel(story.collection);
 ---
 <article class:list={['story-card', { 'story-card--feature': feature }]} data-story-id={story.id} data-collection={story.collection}>
   <a class="story-card__link" href={`/blog/${story.slug}`}>
@@ -13,7 +14,7 @@ const num = String(index + 1).padStart(2, '0');
       <Picture id={story.cardImage && !feature ? story.cardImage : story.mainImage} sizes={feature ? '(min-width: 48rem) 58vw, 100vw' : '(min-width: 48rem) 42vw, 100vw'} />
     </div>
     <div class="story-card__body">
-      <p class="story-card__meta label"><span>{num}</span><span>{getCollectionLabel(story.collection)}</span></p>
+      <p class="story-card__meta label"><span>{num}</span><span>{collectionLabel}</span></p>
       <H class:list={[feature ? 'headline-2' : 'headline-4', 'story-card__title']}><span class="headline-link">{story.title}</span></H>
       <p class="story-card__excerpt">{story.excerpt}</p>
     </div>

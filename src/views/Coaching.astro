@@ -1,0 +1,95 @@
+---
+/** View: rendered by the public route and by Studio previews (with draft data). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Picture from '../components/Picture.astro';
+import Blocks from '../components/Blocks.astro';
+import Booking from '../components/Booking.astro';
+import { getPage } from '../lib/content';
+import { bookingConfig, intakeHref } from '../lib/booking';
+import { getPreview } from '../lib/server/request-store';
+const page = await getPage('coaching');
+// Phase 4: when booking is configured, intake CTAs that still point at the default enquiry lead to the booking section.
+const booking = bookingConfig();
+const preview = !!getPreview();
+---
+<BaseLayout title={page.title} description={page.metaDescription} image={page.heroImage}>
+  <header class="wrap coach-head">
+    <h1 class="display-2">{page.headline}</h1>
+  </header>
+  <figure class="coach-hero"><Picture id={page.heroImage} loading="eager" fetchpriority="high" sizes="100vw" /></figure>
+  <div class="wrap section coach-intro">
+    <div class="text-col prose">{page.intro.map((p) => <p>{p}</p>)}</div>
+  </div>
+
+  <section class="coach-services" aria-labelledby="services-title">
+    <div class="wrap">
+      <h2 id="services-title" class="display-2">{page.servicesHeading}</h2>
+      <p class="headline-4 coach-services__sub">{page.servicesSubheading}</p>
+    </div>
+    <div class="tiles">
+      {page.tiles.map((t, i) => (
+        <article class:list={['tile', { 'tile--flip': i % 2 === 1 }]} id={t.id} aria-labelledby={`tile-${t.id}`}>
+          <div class="tile__media"><Picture id={t.image} sizes="(min-width: 48rem) 50vw, 100vw" /></div>
+          <div class="tile__body">
+            <h3 id={`tile-${t.id}`} class="headline-4 tile__title">{t.title}</h3>
+            <div class="prose tile__intro">{t.intro.map((p) => <p>{p}</p>)}</div>
+            <div id={`tile-more-${t.id}`} class="tile__more" hidden>
+              <Blocks blocks={t.more} variant="tile" />
+              <a class="btn tile__cta" href={intakeHref(t.cta.href, booking)}>{t.cta.label}</a>
+            </div>
+            <button class="text-link arrow-link tile__toggle" type="button" aria-expanded="false" aria-controls={`tile-more-${t.id}`}>
+              <span class="tile__toggle-label">Read more</span><span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section coach-closing" aria-label="Getting started">
+    <div class="text-col">
+      <p class="headline-4">{page.closing.text}</p>
+      <a class="btn" href={intakeHref(page.closing.cta.href, booking)}>{page.closing.cta.label}</a>
+    </div>
+  </section>
+
+  {booking.enabled && <Booking config={booking} preview={preview} />}
+</BaseLayout>
+
+<style>
+  .coach-head { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3.5rem); }
+  .coach-head h1 { max-width: 13ch; }
+  .coach-hero :global(img) { width: 100%; height: clamp(20rem, 48vw, 42rem); object-fit: cover; object-position: 30% 0%; }
+  .coach-services__sub { margin-top: 1.25rem; max-width: 40rem; }
+  .tiles { display: grid; gap: .75rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .tile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; align-items: center; }
+  .tile__media :global(img) { width: 100%; aspect-ratio: 6 / 5; object-fit: cover; }
+  .tile__body { padding: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 6vw, 6rem); }
+  .tile--flip .tile__media { order: 2; }
+  .tile__title { font-size: clamp(1.6rem, 1rem + 1.6vw, 2.5rem); line-height: 1.2; }
+  .tile__intro { margin-top: 1.25rem; }
+  .tile__more { margin-top: 1.5rem; display: grid; gap: 1.5rem; justify-items: start; }
+  .tile__more[hidden] { display: none; }
+  .tile__toggle { margin-top: 1.5rem; font-size: var(--body-m); }
+  .tile__toggle[aria-expanded='true'] .arrow { transform: rotate(-90deg); }
+  .tile__toggle[aria-expanded='true']:hover .arrow { transform: rotate(-90deg) translateX(.375rem); }
+  .coach-closing .text-col { display: grid; gap: 2rem; justify-items: start; }
+  @media (max-width: 47.99rem) {
+    .tile { grid-template-columns: 1fr; }
+    .tile--flip .tile__media { order: 0; }
+    .tile__body { padding: 1.5rem var(--gutter) 2.5rem; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.tile__toggle').forEach((btn) => {
+    const panel = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+    const label = btn.querySelector('.tile__toggle-label');
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      if (panel) panel.hidden = !open;
+      if (label) label.textContent = open ? 'Read less' : 'Read more';
+    });
+  });
+</script>

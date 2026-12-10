@@ -1,21 +1,21 @@
 /**
- * Published stories, read from the database at request time (milestone 3A publication contract).
- * Public pages that list or show stories are rendered on demand and cached by Vercel ISR; a Studio publish
- * refreshes them (src/lib/server/revalidate.ts). Drafts never leave the database through these functions.
+ * Published stories, read from the database at request time (publication contract, milestones 3A/3B).
+ * Public story pages are rendered on demand and cached by Vercel ISR; a Studio publish refreshes them.
+ * Drafts never leave the database through these functions (except in an owner-only Studio preview overlay).
  */
 import { z } from 'astro/zod';
 import * as S from './schema';
-import { db } from './server/db';
-import { getAsset } from './content';
+import { loadDocs, hasAsset } from './content';
+import { memo } from './server/request-store';
 
-function parseStory(data: unknown, id: string): S.Story {
+async function parseStory(data: unknown, id: string): Promise<S.Story> {
   const r = S.story.safeParse(data);
   if (!r.success) throw new Error(`Published story “${id}” is invalid:\n${z.prettifyError(r.error)}`);
-  for (const ref of storyAssetRefs(r.data)) getAsset(ref); // throws on an unknown asset id
+  for (const ref of storyAssetRefs(r.data)) if (!(await hasAsset(ref))) throw new Error(`Story “${id}” uses an unknown or unpublished image: ${ref}`);
   return r.data;
 }
 
-export function storyAssetRefs(s: S.Story): string[] {
+export function storyAssetRefs(s: Pick<S.Story, 'mainImage' | 'cardImage' | 'portraitImage' | 'body'>): string[] {
   return [s.mainImage, s.cardImage, s.portraitImage, ...s.body.flatMap((b) => (b.type === 'figure' ? b.images : []))].filter(
     (x): x is string => !!x,
   );
@@ -24,24 +24,17 @@ export function storyAssetRefs(s: S.Story): string[] {
 const order = (a: S.Story, b: S.Story) =>
   (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '') || a.order - b.order || a.title.localeCompare(b.title);
 
+const all = () => memo('stories', async () =>
+  (await Promise.all((await loadDocs(['story'])).map((d) => parseStory(d.data, d.id)))).sort(order));
+
 /** Published stories only: newest first once dates exist, otherwise the stable editorial `order`. */
 export async function getPublishedStories(opts: { collection?: S.CollectionKey } = {}): Promise<S.Story[]> {
-  const rows = await (await db()).query<{ id: string; published: unknown }>(
-    `SELECT id, published FROM content_documents WHERE kind = 'story' AND published IS NOT NULL`,
-  );
-  return rows
-    .map((r) => parseStory(r.published, r.id))
-    .filter((s) => (opts.collection ? s.collection === opts.collection : true))
-    .sort(order);
+  return (await all()).filter((s) => (opts.collection ? s.collection === opts.collection : true));
 }
 
 export async function getPublishedStory(slug: string): Promise<S.Story | undefined> {
   if (!S.slug.safeParse(slug).success) return undefined;
-  const rows = await (await db()).query<{ id: string; published: unknown }>(
-    `SELECT id, published FROM content_documents WHERE kind = 'story' AND published IS NOT NULL AND published->>'slug' = $1`,
-    [slug],
-  );
-  return rows[0] ? parseStory(rows[0].published, rows[0].id) : undefined;
+  return (await all()).find((s) => s.slug === slug);
 }
 
 /** Plain text used by the keyword search (published stories only). */

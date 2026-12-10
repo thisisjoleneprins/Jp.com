@@ -1,0 +1,42 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { libraryImages } from '../../../lib/server/studio-assets';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const images = await libraryImages();
+---
+<StudioLayout title="Images" owner={owner} wide>
+  <div class="head">
+    <div><h1>Images</h1><p class="sub">{images.length} images. New uploads stay private until a page or story that uses them is published.</p></div>
+    <button class="btn btn--primary" type="button" id="upload">Upload an image</button>
+  </div>
+  <input id="search" class="search" type="search" placeholder="Search by description or file name" aria-label="Search images" />
+  <div class="grid" id="grid">
+    {images.map((a) => (
+      <a class="tile" href={`/studio/images/${a.id}`} data-q={`${a.alt} ${a.id}`.toLowerCase()}>
+        <img loading="lazy" src={a.thumb} alt="" style={`aspect-ratio:${a.w}/${a.h};background:${a.color}`} />
+        <span>{a.alt || '(no description yet)'}</span>
+        {(!a.published || a.needsAlt || a.changed) && <em class="tag">{a.needsAlt ? 'needs description' : !a.published ? 'new' : 'changes not live'}</em>}
+      </a>
+    ))}
+  </div>
+</StudioLayout>
+<script>
+  import { pickImage } from '../../../scripts/studio/library';
+  const search = document.getElementById('search') as HTMLInputElement;
+  search.oninput = () => { const q = search.value.trim().toLowerCase(); document.querySelectorAll<HTMLElement>('.tile').forEach((t) => (t.hidden = !!q && !t.dataset.q!.includes(q))); };
+  document.getElementById('upload')!.onclick = async () => { const id = await pickImage({ label: 'Upload an image' }); if (id) location.href = `/studio/images/${id}`; };
+</script>
+<style>
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .sub { color: var(--grey); margin-top: .35rem; }
+  .search { width: 100%; max-width: 30rem; font: inherit; padding: .55rem .7rem; border: 1px solid #b9b0ad; margin-bottom: 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
+  .tile { display: grid; gap: .35rem; text-decoration: none; font-size: .8rem; color: var(--grey); position: relative; }
+  .tile img { width: 100%; height: 8.5rem; object-fit: cover; }
+  .tile span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile:hover span { color: var(--black); }
+  .tag { position: absolute; top: .4rem; left: .4rem; background: #a86b00; color: #fff; font-style: normal; font-size: .7rem; padding: .05rem .4rem; }
+</style>

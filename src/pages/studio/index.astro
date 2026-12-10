@@ -1,7 +1,36 @@
 ---
+import StudioLayout from '../../layouts/StudioLayout.astro';
 import { guardPage } from '../../lib/server/auth';
+import { db } from '../../lib/server/db';
 export const prerender = false;
 const owner = await guardPage(Astro);
 if (owner instanceof Response) return owner;
-return Astro.redirect('/studio/stories', 303);
+const rows = await (await db()).query<{ kind: string; total: number; drafts: number; changed: number }>(
+  `SELECT kind, count(*)::int AS total, count(*) FILTER (WHERE published IS NULL)::int AS drafts,
+          count(*) FILTER (WHERE published IS NOT NULL AND published_version IS DISTINCT FROM draft_version)::int AS changed
+   FROM content_documents GROUP BY kind`);
+const k = Object.fromEntries(rows.map((r) => [r.kind, r]));
+const pending = (kind: string) => (k[kind]?.changed ?? 0);
+const areas = [
+  { href: '/studio/stories', title: 'Stories', text: `${(k.story?.total ?? 0) - (k.story?.drafts ?? 0)} published · ${k.story?.drafts ?? 0} drafts`, pending: pending('story') },
+  { href: '/studio/pages', title: 'Pages', text: 'Home, My Story, Blog page, Coaching, Contact', pending: pending('page') },
+  { href: '/studio/gallery', title: 'Gallery', text: `${k.gallery_pair?.total ?? 0} photo pairs on the home page`, pending: pending('gallery_pair') },
+  { href: '/studio/press', title: 'Press & media', text: `${k.media_entry?.total ?? 0} articles, interviews and features`, pending: pending('media_entry') },
+  { href: '/studio/images', title: 'Images', text: `${k.asset?.total ?? 0} files · upload, replace, alt text, credits, focus`, pending: pending('asset') },
+  { href: '/studio/site', title: 'Site', text: 'Menu, footer, collections and the author bio', pending: pending('settings') + pending('author') },
+];
 ---
+<StudioLayout title="Overview" owner={owner}>
+  <h1>Welcome back</h1>
+  <p class="sub">Everything you change stays private until you press <strong>Publish</strong>. Use <strong>✦ Suggest</strong> next to a text field for help with wording.</p>
+  <div class="cards">
+    {areas.map((a) => (
+      <a class="card" href={a.href}>
+        <h2>{a.title}</h2>
+        <p>{a.text}</p>
+        {a.pending > 0 && <span class="badge badge--changed">{a.pending} change{a.pending === 1 ? '' : 's'} not yet live</span>}
+      </a>
+    ))}
+  </div>
+</StudioLayout>
+<style>.sub { color: var(--grey); margin: .5rem 0 1.75rem; max-width: 44rem; }</style>
