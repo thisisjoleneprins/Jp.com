@@ -5,6 +5,7 @@
  */
 import { getSecret } from 'astro:env/server';
 import { db } from './db';
+import { purgeTags, storyTagsFor } from './cdn-cache';
 
 export interface RefreshResult { mode: 'local' | 'vercel'; refreshed: number; failed: string[]; checkedAt: string }
 
@@ -42,12 +43,14 @@ export async function refreshPublicPages(origin: string, paths: string[] | Promi
   const list = await paths;
   const checkedAt = new Date().toISOString();
   if (!process.env.VERCEL) return { mode: 'local', refreshed: list.length, failed: [], checkedAt };
+  // Drop tagged CDN/ISR copies of the affected articles first (incl. a cached "not found"), then regenerate.
+  const purgeFailed = (await purgeTags(storyTagsFor(list))).map((t) => `${t} (purge)`);
   const token = getSecret('ISR_BYPASS_TOKEN');
   if (!token) return { mode: 'vercel', refreshed: 0, failed: list, checkedAt };
   const headers: Record<string, string> = { 'x-prerender-revalidate': token };
   const protectionBypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
   if (protectionBypass) headers['x-vercel-protection-bypass'] = protectionBypass;
-  const failed: string[] = [];
+  const failed: string[] = [...purgeFailed];
   let refreshed = 0;
   const queue = [...list];
   await Promise.all(Array.from({ length: 6 }, async () => {

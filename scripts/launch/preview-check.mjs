@@ -128,7 +128,7 @@ try {
   const tPub = Date.now();
   let seen = { article: false, blog: false, search: false, sitemap: false };
   for (let i = 0; i < 20 && !(seen.article && seen.blog && seen.search && seen.sitemap); i++) {
-    if (!seen.article) seen.article = (await req(`/blog/${slug}`)).text.includes(title);
+    if (!seen.article) { const ar = await req(`/blog/${slug}`); seen.article = ar.text.includes(title); seen.lastArticle = `${ar.status} · x-vercel-cache ${hdr(ar, 'x-vercel-cache') || 'n/a'} · age ${hdr(ar, 'age') || 'n/a'}`; }
     if (!seen.blog) seen.blog = (await req('/blog')).text.includes(title);
     if (!seen.search) seen.search = (await req('/search-index.json')).text.includes(title);
     if (!seen.sitemap) seen.sitemap = (await req('/sitemap.xml')).text.includes(`/blog/${slug}<`);
@@ -171,8 +171,12 @@ try {
     }
     r = await req(`/api/studio/images/${img.id}`, { method: 'DELETE', auth: true });
     ok('image retired (deleted)', r.status === 200, `${r.status} ${r.json?.error ?? ''}`);
-    await sleep(1500);
-    ok('retired image no longer served', (await req(urls[1])).status === 404);
+    // Diagnose where a retired image is still coming from: the app (no cache) vs Vercel's CDN copy.
+    const fresh = await req(`${urls[1]}?after-delete=${stamp}`);
+    info('retired image via a fresh cache key (asks the app directly)', `${fresh.status} · x-vercel-cache ${hdr(fresh, 'x-vercel-cache') || 'n/a'}`);
+    const t0 = Date.now(); let last;
+    for (let i = 0; i < 13; i++) { last = await req(urls[1]); if (last.status === 404) break; await sleep(5000); }
+    ok('retired image no longer served', last.status === 404, `${last.status} after ${Math.round((Date.now() - t0) / 1000)} s · x-vercel-cache ${hdr(last, 'x-vercel-cache') || 'n/a'} · age ${hdr(last, 'age') || 'n/a'} · ${hdr(last, 'cache-control')}`);
   }
 
   if (flags.has('--ai')) {

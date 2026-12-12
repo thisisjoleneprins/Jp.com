@@ -3,11 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Article from '../../components/Article.astro';
 import NotFound from '../../components/NotFound.astro';
 import { getPublishedStories, getPublishedStory } from '../../lib/stories';
+import { tagResponse, storyTag } from '../../lib/server/cdn-cache';
 
 // Rendered on request from the published revision in the database; cached by Vercel ISR and refreshed on publish.
 export const prerender = false;
 
 const story = await getPublishedStory(Astro.params.slug ?? '');
+// Tag found and not-found answers alike, so a publish/unpublish can clear either from Vercel's cache.
+if (/^[a-z0-9-]+$/.test(Astro.params.slug ?? '')) await tagResponse(storyTag(Astro.params.slug!));
 if (!story) Astro.response.status = 404;
 const more = story ? (await getPublishedStories()).filter((s) => s.id !== story.id).slice(0, 2) : [];
 ---

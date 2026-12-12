@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { guardApi, json } from '../../../../../lib/server/auth';
 import { getImage, usage, saveImageMeta, deleteImage } from '../../../../../lib/server/studio-images';
+import { purgeTags, assetTag } from '../../../../../lib/server/cdn-cache';
 export const prerender = false;
 
 export const GET: APIRoute = async (ctx) => {
@@ -21,5 +22,8 @@ export const PUT: APIRoute = async (ctx) => {
 export const DELETE: APIRoute = async (ctx) => {
   const owner = await guardApi(ctx); if (owner instanceof Response) return owner;
   const r = await deleteImage(ctx.params.id ?? '');
-  return r.ok ? json(r) : json(r, r.status);
+  if (!r.ok) return json(r, r.status);
+  // Its files may still sit in Vercel's CDN cache: delete them there too.
+  const failed = await purgeTags([assetTag(ctx.params.id ?? '')]);
+  return json({ ...r, cdn: failed.length ? 'not cleared' : 'cleared' });
 };

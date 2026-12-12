@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { db } from '../../../lib/server/db';
 import { mediaStore, contentTypeOf } from '../../../lib/server/media-store';
 import { currentOwner } from '../../../lib/server/auth';
+import { assetTag } from '../../../lib/server/cdn-cache';
 export const prerender = false;
 
 /**
@@ -21,7 +22,8 @@ export const GET: APIRoute = async (ctx) => {
     'Content-Type': contentTypeOf(file),
     'Cache-Control': live ? 'public, max-age=31536000, immutable' : 'private, no-store',
     'X-Content-Type-Options': 'nosniff',
-    ...(live ? {} : { 'X-Robots-Tag': 'noindex' }),
+    // Tagged so deleting the image clears Vercel's CDN copy (lib/server/cdn-cache.ts).
+    ...(live ? { 'Vercel-Cache-Tag': assetTag(asset) } : { 'X-Robots-Tag': 'noindex' }),
   } });
 };
 
