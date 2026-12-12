@@ -48,7 +48,9 @@ button { font: inherit; color: inherit; }
 .skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--black); color: var(--white); padding: .75rem 1rem; }
 .skip-link:focus { top: 1rem; }
 
-.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); min-width: 0; }
+/* Long words wrap instead of pushing the page sideways (WCAG 1.4.10 reflow, 1.4.12 text spacing). */
+body { overflow-wrap: break-word; }
 .text-col { max-width: var(--text-col); margin-inline: auto; }
 
 /* Type roles */

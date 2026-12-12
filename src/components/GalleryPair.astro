@@ -11,9 +11,9 @@ const ratio = +(ia.width / ia.height).toFixed(3); // both images share this crop
 ---
 <figure class="gpair" style={`--r:${ratio}`} data-pair={pair.id} data-alt-in={ia.alt} data-alt-nl={na.alt}>
   <button class="gpair__toggle" type="button" aria-pressed="false"
-    aria-label={`${pair.subject}: show the same scene in the Netherlands`}
-    data-label-in={`${pair.subject}: show the same scene in the Netherlands`}
-    data-label-nl={`${pair.subject}: show the same scene in India`}>
+    aria-label={`${pair.subject}, India: show the same scene in the Netherlands`}
+    data-label-in={`${pair.subject}, India: show the same scene in the Netherlands`}
+    data-label-nl={`${pair.subject}, The Netherlands: show the same scene in India`}>
     <span class="gpair__frame">
       <span class="gpair__img gpair__img--in"><Picture id={pair.india} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" /></span>
       <span class="gpair__img gpair__img--nl"><Picture id={pair.netherlands} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" deferred /></span>

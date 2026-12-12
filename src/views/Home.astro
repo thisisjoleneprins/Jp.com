@@ -117,7 +117,7 @@ const labels = Object.fromEntries((await getSettings()).collections.map((c) => [
   .hero__motion-play { display: none; }
   .hero__motion[aria-pressed='true'] .hero__motion-pause { display: none; }
   .hero__motion[aria-pressed='true'] .hero__motion-play { display: inline; }
-  .stories__controls .btn { white-space: nowrap; }
+  @media (min-width: 24rem) { .stories__controls .btn { white-space: nowrap; } } /* lets it wrap at 320 px (reflow) */
   .hero.is-expanded .hero__scrim { background: rgba(20,4,4,.68); }
 
   .transition { padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }

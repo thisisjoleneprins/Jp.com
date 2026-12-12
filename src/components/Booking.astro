@@ -36,7 +36,8 @@ const p = config.provider;
 <style>
   .booking { border-top: 1px solid var(--line); }
   .booking:focus { outline: none; }
-  .booking__intro { display: grid; gap: 1.25rem; justify-items: start; }
+  .booking__intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; justify-items: start; }
+  .booking__intro > * { max-width: 100%; }
   .booking__title { max-width: 16ch; }
   .booking__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
   .booking__privacy, .booking__enquiry { color: var(--grey); }

@@ -48,13 +48,13 @@ const kindLabel = { article: 'Article', interview: 'Interview', issue: 'Magazine
   .media-entry { display: grid; grid-template-columns: minmax(10rem, 22rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
   .media-entry__img :global(img) { width: 100%; height: auto; }
   .media-entry__img figcaption { margin-top: .5rem; color: var(--grey); }
-  .media-entry__meta { display: flex; gap: 2rem; font-size: .75rem; }
+  .media-entry__meta { display: flex; flex-wrap: wrap; gap: .25rem 2rem; font-size: .75rem; }
   .media-entry__outlet { margin-top: 1.5rem; }
   .media-entry__title { margin-top: .5rem; max-width: 40rem; }
   .media-entry__title a { display: inline; }
   .media-entry__issue { margin-top: 1.5rem; max-width: 36rem; }
   .media-entry__listing { margin-top: .75rem; color: var(--grey); max-width: 40rem; }
   .media-entry--noimg { grid-template-columns: minmax(10rem, 22rem) minmax(0, 1fr); }
-  .media-entry__outletmark { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--sand); padding: 1.5rem; text-align: center; }
-  @media (max-width: 47.99rem) { .media-entry { grid-template-columns: 1fr; } .media-entry__img { max-width: 16rem; } }
+  .media-entry__outletmark { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--sand); padding: 1.5rem; text-align: center; overflow-wrap: anywhere; }
+  @media (max-width: 47.99rem) { .media-entry { grid-template-columns: minmax(0, 1fr); } .media-entry__img { max-width: 16rem; } }
 </style>

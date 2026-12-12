@@ -31,7 +31,8 @@
     "test:5a:browser": "node scripts/studio/newsletter-browser-5a.mjs",
     "test:5b": "node scripts/studio/newsletter-5b.mjs",
     "test:5b:browser": "node scripts/studio/newsletter-browser-5b.mjs",
-    "test:6b": "node scripts/studio/seo-6b.mjs"
+    "test:6b": "node scripts/studio/seo-6b.mjs",
+    "test:a11y": "node scripts/studio/a11y-6b.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",
@@ -49,6 +50,7 @@
     "@astrojs/check": "^0.9.12",
     "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.15.0",
+    "axe-core": "^4.14.1",
     "playwright-core": "^1.65.2",
     "typescript": "^6.0.3"
   }

@@ -43,7 +43,7 @@ const { collections } = await getSettings();
 
   <section class="wrap blog-list" aria-label="Stories">
     <div class="blog-grid">
-      {stories.map((s, i) => <StoryCard story={s} index={i} feature={i === 0} />)}
+      {stories.map((s, i) => <StoryCard story={s} index={i} feature={i === 0} headingLevel="h2" />)}
     </div>
     <div class="blog-empty" hidden>
       <p class="headline-4">No stories match your search.</p>
@@ -77,7 +77,7 @@ const { collections } = await getSettings();
   .blog-empty { display: grid; gap: 1rem; justify-items: start; padding-block: 2rem; }
   .blog-empty[hidden] { display: none; }
   @media (max-width: 47.99rem) {
-    .blog-tools { grid-template-columns: 1fr; }
+    .blog-tools { grid-template-columns: minmax(0, 1fr); }
     .blog-grid { grid-template-columns: 1fr; }
   }
 </style>
