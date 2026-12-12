@@ -30,7 +30,8 @@
     "test:5a": "node scripts/studio/newsletter-5a.mjs",
     "test:5a:browser": "node scripts/studio/newsletter-browser-5a.mjs",
     "test:5b": "node scripts/studio/newsletter-5b.mjs",
-    "test:5b:browser": "node scripts/studio/newsletter-browser-5b.mjs"
+    "test:5b:browser": "node scripts/studio/newsletter-browser-5b.mjs",
+    "test:6b": "node scripts/studio/seo-6b.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",

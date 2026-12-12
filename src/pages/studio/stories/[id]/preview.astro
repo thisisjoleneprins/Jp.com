@@ -34,7 +34,7 @@ if (!problems.length && parsed.success) {
     <div class="notice notice--warn"><p>To preview this story:</p><ul>{problems.map((p) => <li>{p}</li>)}</ul></div>
   </StudioLayout>
 ) : (
-  <BaseLayout title={`Preview: ${story.title}`} description={story.excerpt} image={story.mainImage}>
+  <BaseLayout title={`Preview: ${story.title}`} description={story.excerpt} image={story.mainImage} noindex>
     <Article story={story} more={more} />
   </BaseLayout>
 )}

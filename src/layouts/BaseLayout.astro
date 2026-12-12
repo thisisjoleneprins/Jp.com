@@ -6,16 +6,24 @@ import Footer from '../components/Footer.astro';
 import { getSettings, getAsset } from '../lib/content';
 import { pick } from '../lib/media';
 import { getPreview } from '../lib/server/request-store';
+import { indexingOpen, canonicalPath } from '../lib/server/indexing';
 // Preload the display face so headlines don't re-flow when it arrives (CLS).
 import playfair700 from '@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2?url';
 
-interface Props { title: string; description?: string; image?: string; }
-const { title, description, image } = Astro.props;
+interface Props {
+  title: string; description?: string; image?: string;
+  /** Keep this page out of search even after the indexing release (errors, confirmation/status pages). */
+  noindex?: boolean;
+  type?: 'website' | 'article';
+}
+const { title, description, image, noindex = false, type = 'website' } = Astro.props;
 const { brand, siteUrl } = await getSettings();
 const fullTitle = title === brand.name ? brand.name : `${title} · ${brand.name}`;
-const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const canonical = new URL(canonicalPath(Astro.url.pathname), siteUrl).href;
 const preview = getPreview();
 const ogImage = image ? new URL(pick(await getAsset(image), 'jpg', 1200), siteUrl).href : undefined;
+// Indexing release gate (6B): see src/lib/server/indexing.ts. Draft previews are never indexable.
+const indexable = !noindex && !preview && indexingOpen();
 ---
 <!doctype html>
 <html lang="en">
@@ -25,10 +33,14 @@ const ogImage = image ? new URL(pick(await getAsset(image), 'jpg', 1200), siteUr
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={fullTitle} />
     {description && <meta property="og:description" content={description} />}
     {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="robots" content="noindex" />
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {!indexable && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={playfair700} as="font" type="font/woff2" crossorigin />
     <slot name="head" />

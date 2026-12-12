@@ -14,7 +14,7 @@ const labels = 'collections' in page ? page.collections.map((k) => all.find((c) 
 const list = labels.length === 2 ? `${labels[0]} and ${labels[1]}` : labels[0];
 const msg = page.state === 'confirm' || page.state === 'retry' ? undefined : STATUS_MESSAGES[page.state];
 ---
-<BaseLayout title="Confirm your subscription">
+<BaseLayout title="Confirm your subscription" noindex>
   <meta slot="head" name="referrer" content="same-origin" />
   <section class="wrap nl-page" aria-labelledby="nl-title">
     {page.state === 'confirm' && (

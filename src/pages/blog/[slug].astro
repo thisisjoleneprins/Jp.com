@@ -12,9 +12,9 @@ if (!story) Astro.response.status = 404;
 const more = story ? (await getPublishedStories()).filter((s) => s.id !== story.id).slice(0, 2) : [];
 ---
 {story ? (
-  <BaseLayout title={story.title} description={story.excerpt} image={story.mainImage}>
+  <BaseLayout title={story.title} description={story.excerpt} image={story.mainImage} type="article">
     <Article story={story} more={more} />
   </BaseLayout>
 ) : (
-  <BaseLayout title="Page not found"><NotFound /></BaseLayout>
+  <BaseLayout title="Page not found" noindex><NotFound /></BaseLayout>
 )}

@@ -22,7 +22,7 @@ export async function pathsFor(changed: string[], storySlugs: string[] = []): Pr
   const out = new Set<string>();
   const everything = kinds.has('settings') || kinds.has('author') || kinds.has('asset');
   if (everything) {
-    for (const p of [...Object.values(PAGES), '/media', '/404', '/search-index.json', ...(await storyPaths(storySlugs))]) out.add(p);
+    for (const p of [...Object.values(PAGES), '/media', '/404', '/search-index.json', '/sitemap.xml', ...(await storyPaths(storySlugs))]) out.add(p);
   } else {
     for (const c of changed) {
       const [kind, id] = c.split(':');
@@ -30,9 +30,9 @@ export async function pathsFor(changed: string[], storySlugs: string[] = []): Pr
       if (kind === 'gallery_pair') out.add('/');
       if (kind === 'media_entry') out.add('/media');
     }
-    if (kinds.has('story')) for (const p of ['/', '/blog', '/search-index.json', ...(await storyPaths(storySlugs))]) out.add(p);
+    if (kinds.has('story')) for (const p of ['/', '/blog', '/search-index.json', '/sitemap.xml', ...(await storyPaths(storySlugs))]) out.add(p);
   }
-  return [...out].flatMap((p) => (p.endsWith('.json') || p === '/404' ? [p] : both(p)));
+  return [...out].flatMap((p) => (/\.(json|xml)$/.test(p) || p === '/404' ? [p] : both(p)));
 }
 
 /** Kept for the story endpoints: a story change affects home, blog, search and every article. */

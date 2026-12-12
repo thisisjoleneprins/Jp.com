@@ -8,7 +8,7 @@ noStore(Astro.response.headers);
 const s = Astro.url.searchParams.get('s');
 const msg = STATUS_MESSAGES[isStatusCode(s) ? s : 'link-invalid'];
 ---
-<BaseLayout title={msg.title}>
+<BaseLayout title={msg.title} noindex>
   <section class="wrap nl-page" aria-labelledby="nl-title">
     <h1 id="nl-title" class="headline-2">{msg.title}</h1>
     <p class="nl-page__lead">{msg.text}</p>

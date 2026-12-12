@@ -41,6 +41,8 @@ export default defineConfig({
       ANTHROPIC_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       AI_PROVIDER: envField.string({ context: 'server', access: 'secret', optional: true }),
       AI_MODEL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Indexing release gate (6B): "on" in Vercel Production only, at the approved release. See src/lib/server/indexing.ts.
+      SITE_INDEXING: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Coaching bookings (Phase 4): read at request time; not secrets, but kept out of the client bundle and the Studio.
       BOOKING_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
       BOOKING_EVENT_URL: envField.string({ context: 'server', access: 'secret', optional: true }),

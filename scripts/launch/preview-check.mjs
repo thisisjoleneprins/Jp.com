@@ -74,6 +74,11 @@ try {
   }
   const nf = await req('/no-such-page-preview-check');
   ok('unknown page → 404 page', nf.status === 404 && nf.text.includes('<main'), `${nf.status}`);
+  const robots = await req('/robots.txt');
+  ok('robots.txt closed on the preview (indexing gate)', robots.status === 200 && /^Disallow: \/$/m.test(robots.text) && !/Sitemap:/.test(robots.text), robots.text.trim().replace(/\n/g, ' | '));
+  const sm = await req('/sitemap.xml');
+  const locs = [...(sm.text ?? '').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  ok('sitemap.xml: canonical public pages + published articles', sm.status === 200 && locs.length === 6 + stories.length && locs.every((u) => u.startsWith('https://joleneprins.com/')) && (!article || locs.includes(`https://joleneprins.com${article}`)), `${sm.status} · ${locs.length} URLs`);
   const css = home.text.match(/href="(\/_astro\/[^"]+\.css)"/)?.[1];
   if (css) { const c = await req(css); ok('hashed CSS cached for a year', c.status === 200 && /immutable/.test(hdr(c, 'cache-control')), hdr(c, 'cache-control')); }
   const media = home.text.match(/(\/media\/[^"\s,]+\.(?:avif|webp|jpg))/)?.[1];
@@ -121,24 +126,26 @@ try {
   r = await req(`/api/studio/stories/${storyId}/publish`, { method: 'POST', auth: true, json: { version: r.json.doc.version } });
   ok('published, cached pages refreshed', r.status === 200 && (r.json?.live?.failed?.length ?? 0) === 0, `${r.status} · mode ${r.json?.live?.mode} · refreshed ${r.json?.live?.refreshed} · failed ${(r.json?.live?.failed ?? []).slice(0, 3).join(', ')}`);
   const tPub = Date.now();
-  let seen = { article: false, blog: false, search: false };
-  for (let i = 0; i < 20 && !(seen.article && seen.blog && seen.search); i++) {
+  let seen = { article: false, blog: false, search: false, sitemap: false };
+  for (let i = 0; i < 20 && !(seen.article && seen.blog && seen.search && seen.sitemap); i++) {
     if (!seen.article) seen.article = (await req(`/blog/${slug}`)).text.includes(title);
     if (!seen.blog) seen.blog = (await req('/blog')).text.includes(title);
     if (!seen.search) seen.search = (await req('/search-index.json')).text.includes(title);
-    if (!(seen.article && seen.blog && seen.search)) await sleep(1500);
+    if (!seen.sitemap) seen.sitemap = (await req('/sitemap.xml')).text.includes(`/blog/${slug}<`);
+    if (!(seen.article && seen.blog && seen.search && seen.sitemap)) await sleep(1500);
   }
-  ok('signed-out visitor sees it on the article, blog and search', seen.article && seen.blog && seen.search, `${JSON.stringify(seen)} after ${Math.round((Date.now() - tPub) / 1000)} s`);
+  ok('signed-out visitor sees it on the article, blog, search and sitemap', seen.article && seen.blog && seen.search && seen.sitemap, `${JSON.stringify(seen)} after ${Math.round((Date.now() - tPub) / 1000)} s`);
   r = await req(`/api/studio/stories/${storyId}/unpublish`, { method: 'POST', auth: true, json: {} });
   ok('unpublished, cached pages refreshed', r.status === 200 && (r.json?.live?.failed?.length ?? 0) === 0, `${r.status} · failed ${(r.json?.live?.failed ?? []).slice(0, 3).join(', ')}`);
-  let gone = { article: false, blog: false, search: false };
-  for (let i = 0; i < 20 && !(gone.article && gone.blog && gone.search); i++) {
+  let gone = { article: false, blog: false, search: false, sitemap: false };
+  for (let i = 0; i < 20 && !(gone.article && gone.blog && gone.search && gone.sitemap); i++) {
     if (!gone.article) gone.article = (await req(`/blog/${slug}`)).status === 404;
     if (!gone.blog) gone.blog = !(await req('/blog')).text.includes(title);
     if (!gone.search) gone.search = !(await req('/search-index.json')).text.includes(title);
-    if (!(gone.article && gone.blog && gone.search)) await sleep(1500);
+    if (!gone.sitemap) gone.sitemap = !(await req('/sitemap.xml')).text.includes(`/blog/${slug}<`);
+    if (!(gone.article && gone.blog && gone.search && gone.sitemap)) await sleep(1500);
   }
-  ok('gone again for visitors (article 404, blog, search)', gone.article && gone.blog && gone.search, JSON.stringify(gone));
+  ok('gone again for visitors (article 404, blog, search, sitemap)', gone.article && gone.blog && gone.search && gone.sitemap, JSON.stringify(gone));
   info('the test story stays as a private draft in the PREVIEW database', `/studio/stories/${storyId}`);
 
   step('disposable image: upload (private) → publish → retire');
