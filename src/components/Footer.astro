@@ -1,8 +1,18 @@
 ---
 import Logo from './Logo.astro';
 import { getSettings } from '../lib/content';
-const { nav, footer, brand } = await getSettings();
+import { getPreview } from '../lib/server/request-store';
+import { newsletterConfig } from '../lib/server/newsletter/config';
+import { CONSENT_VERSION, FORM_NOTE, safePrivacyHref } from '../lib/newsletter';
+const { nav, footer, brand, collections } = await getSettings();
 const year = new Date().getFullYear();
+// Sign-up form (Phase 5A): shown when the published footer switch is on AND this deployment's newsletter settings are
+// valid (the server checks both again on every submission). Studio previews show a disabled copy. The footer is part
+// of cached public HTML, so it holds no personal or per-visitor state.
+const preview = !!getPreview();
+const deployReady = newsletterConfig().ready;
+const mode = !footer.newsletterEnabled ? 'hidden' : preview ? 'preview' : deployReady ? 'live' : 'hidden';
+const privacy = safePrivacyHref(footer.newsletterPrivacyHref);
 ---
 <footer class="site-footer">
   <div class="wrap">
@@ -12,9 +22,36 @@ const year = new Date().getFullYear();
       </ul>
     </nav>
     <p class="display-1 site-footer__headline">{footer.headline}</p>
-    <div class="site-footer__newsletter">
-      <h2 class="headline-4">{footer.newsletterHeading}</h2>
-      {/* Newsletter form is intentionally not rendered until milestone 5A can complete a real subscription. */}
+    <div class="site-footer__newsletter" id="newsletter">
+      <h2 class="headline-4" id="nl-heading">{footer.newsletterHeading}</h2>
+      {mode !== 'hidden' && (
+        <form class="nl-form" method="post" action="/api/newsletter/subscribe" aria-labelledby="nl-heading" data-mode={mode}>
+          <fieldset class="nl-form__choices" disabled={mode === 'preview'} aria-describedby="nl-error">
+            <legend class="nl-form__legend">Choose which stories you’d like</legend>
+            <div class="nl-form__options">
+              {collections.map((c) => (
+                <label class="nl-check"><input type="checkbox" name="collection" value={c.key} /><span class="nl-check__box" aria-hidden="true"></span><span>{c.label}</span></label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="nl-form__row">
+            <label class="nl-form__label" for="nl-email">Email address</label>
+            <div class="nl-form__field">
+              <input id="nl-email" class="nl-form__input" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" disabled={mode === 'preview'} aria-describedby="nl-error" />
+              <button class="btn btn--light nl-form__submit" type="submit" disabled={mode === 'preview'}>Subscribe</button>
+            </div>
+          </div>
+          <input type="hidden" name="consent_version" value={CONSENT_VERSION} />
+          <div class="nl-form__hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <p class="nl-form__error body-s" id="nl-error" hidden></p>
+          <p class="body-s nl-form__note">
+            {mode === 'preview'
+              ? <><strong>Preview:</strong> sign-up is switched off here.{!deployReady && ' This deployment has no newsletter settings yet, so the live site won’t show the form until they are added.'}</>
+              : <>{FORM_NOTE}{privacy && <> <a href={privacy}>Privacy notice</a>.</>}</>}
+          </p>
+          <div class="nl-form__status" role="status" aria-live="polite" tabindex="-1"></div>
+        </form>
+      )}
     </div>
     <div class="site-footer__brand"><a href={brand.homeHref} aria-label={`${brand.name}, home`}><Logo inverted /></a></div>
     <div class="site-footer__bottom body-s">
@@ -23,13 +60,88 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 
+<script>
+  // Progressive enhancement: without JavaScript the form posts and lands on /newsletter/status.
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.nl-form[data-mode="live"]')) {
+    form.noValidate = true; // our own messages instead of the browser's bubbles
+    const email = form.querySelector<HTMLInputElement>('input[name="email"]')!;
+    const choices = form.querySelector<HTMLFieldSetElement>('.nl-form__choices')!;
+    const error = form.querySelector<HTMLElement>('.nl-form__error')!;
+    const status = form.querySelector<HTMLElement>('.nl-form__status')!;
+    const submit = form.querySelector<HTMLButtonElement>('.nl-form__submit')!;
+    const fail = (msg: string, focus: HTMLElement, field: HTMLElement) => {
+      error.textContent = msg; error.hidden = false; field.setAttribute('aria-invalid', 'true'); focus.focus();
+    };
+    const clear = () => { error.hidden = true; error.textContent = ''; email.removeAttribute('aria-invalid'); choices.removeAttribute('aria-invalid'); };
+    form.addEventListener('input', () => { if (!error.hidden) clear(); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clear(); status.textContent = '';
+      if (!form.querySelector('input[name="collection"]:checked')) return fail('Choose at least one collection.', form.querySelector<HTMLInputElement>('input[name="collection"]')!, choices);
+      email.value = email.value.trim();
+      if (!email.value || !email.checkValidity()) return fail('Enter a valid email address.', email, email);
+      submit.disabled = true; form.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        const data = await res.json();
+        status.innerHTML = '';
+        const strong = document.createElement('strong'); strong.textContent = `${data.title}. `;
+        status.append(strong, document.createTextNode(data.text));
+        if (data.code === 'check-email') form.reset();
+      } catch {
+        status.textContent = 'Something went wrong. Please check your connection and try again.';
+      } finally {
+        submit.disabled = false; form.removeAttribute('aria-busy'); status.focus();
+      }
+    });
+  }
+</script>
+
 <style>
   .site-footer { background: var(--black); color: var(--white); padding-block: clamp(3rem, 5vw, 4.5rem) 2rem; }
   .site-footer a { text-decoration: none; }
   .site-footer__nav { display: flex; flex-wrap: wrap; gap: .75rem 2.75rem; list-style: none; padding: 0; margin: 0 0 clamp(1.5rem, 3vw, 2.5rem); }
   .site-footer__nav a:hover, .site-footer__nav a:focus-visible { text-decoration: underline; text-underline-offset: .35em; }
   .site-footer__headline { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
-  .site-footer__newsletter { max-width: 32rem; }
+  .site-footer__newsletter { max-width: 34rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
   .site-footer__brand { display: flex; justify-content: flex-end; margin-top: clamp(2.5rem, 5vw, 4rem); padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,.3); }
   .site-footer__bottom { display: flex; justify-content: flex-end; padding-top: 1.25rem; color: rgba(255,255,255,.6); }
+
+  /* Newsletter sign-up: compact, on black, same pill shapes as the rest of the site */
+  .nl-form { margin-top: 1.5rem; display: grid; gap: 1.25rem; }
+  .nl-form__choices { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .nl-form__legend { padding: 0; margin-bottom: .75rem; font: 700 var(--body-s)/1.3 var(--sans); text-transform: uppercase; letter-spacing: .01em; }
+  .nl-form__options { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; }
+  .nl-check { position: relative; display: inline-flex; align-items: center; gap: .625rem; min-height: 2.75rem; cursor: pointer; font-size: var(--body-m); }
+  .nl-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .nl-check__box { flex: none; width: 1.25rem; height: 1.25rem; border: 1.5px solid var(--white); border-radius: .25rem; display: grid; place-items: center; transition: background-color .15s var(--ease); }
+  .nl-check input:checked + .nl-check__box { background: var(--white); }
+  .nl-check input:checked + .nl-check__box::after { content: ''; width: .35rem; height: .7rem; border: solid var(--black); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  .nl-check input:focus-visible + .nl-check__box { outline: 2px solid var(--white); outline-offset: 3px; }
+  .nl-form__choices[aria-invalid='true'] .nl-check__box { border-color: #ffb4a8; border-width: 2px; }
+  .nl-form__label { display: block; margin-bottom: .5rem; font: 700 var(--body-s)/1.3 var(--sans); text-transform: uppercase; letter-spacing: .01em; }
+  .nl-form__field { display: flex; gap: .75rem; }
+  .nl-form__input {
+    flex: 1; min-width: 0; min-height: 2.75rem; padding: .625rem 1.25rem; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.7);
+    background: transparent; color: var(--white); font: 400 var(--body-m)/1.5 var(--sans);
+  }
+  .nl-form__input:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; border-color: var(--white); }
+  .nl-form__input[aria-invalid='true'] { border-color: #ffb4a8; border-width: 2px; }
+  .nl-form__submit { flex: none; }
+  .nl-form__submit:hover, .nl-form__submit:focus-visible { border-color: var(--white); }
+  .nl-form__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .nl-form__error { color: #ffb4a8; font-weight: 700; margin: 0; }
+  .nl-form__note { color: rgba(255,255,255,.72); margin: 0; }
+  .nl-form__note a { color: var(--white); text-decoration: underline; text-underline-offset: .2em; }
+  .nl-form__status:empty { display: none; }
+  .nl-form__status { font-size: var(--body-m); line-height: var(--body-m-lh); padding: 1rem 1.25rem; border: 1px solid rgba(255,255,255,.4); border-radius: .75rem; }
+  .nl-form__status:focus { outline: none; }
+  .nl-form__status:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+  .nl-form[data-mode='preview'] { opacity: .75; }
+  .nl-form[data-mode='preview'] .nl-check, .nl-form[data-mode='preview'] .nl-check input { cursor: not-allowed; }
+  .nl-form button:disabled { cursor: not-allowed; }
+  @media (max-width: 30rem) {
+    .nl-form__field { flex-direction: column; }
+    .nl-form__submit { width: 100%; }
+  }
 </style>

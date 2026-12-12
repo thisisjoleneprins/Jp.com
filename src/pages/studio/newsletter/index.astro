@@ -1,0 +1,53 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import NewsletterSetup from '../../../components/studio/NewsletterSetup.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { listCampaigns, STATUS_LABEL } from '../../../lib/server/newsletter/campaigns';
+import { describe, DEFAULT_ZONE } from '../../../lib/server/newsletter/schedule';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const issues = await listCampaigns();
+const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: DEFAULT_ZONE, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+---
+<StudioLayout title="Newsletter" owner={owner}>
+  <div class="nl-head">
+    <div>
+      <h1>Newsletter</h1>
+      <p class="sub">Send a published story to the readers who chose its collection. Writing, previews and test emails never reach subscribers; only <strong>Send</strong> or <strong>Schedule</strong>, after you confirm, does.</p>
+    </div>
+    <a class="btn btn--primary" href="/studio/newsletter/new">New issue</a>
+  </div>
+  <NewsletterSetup />
+  <h2 class="nl-h2">Issues</h2>
+  {issues.length === 0 ? (
+    <p class="empty">No issues yet. Press <strong>New issue</strong> and choose a published story.</p>
+  ) : (
+    <ul class="nl-list" role="list">
+      {issues.map((c) => (
+        <li>
+          <a href={`/studio/newsletter/${c.id}`} class="nl-row">
+            <span class="nl-row__main"><strong>{c.subject || 'Untitled'}</strong><span class="nl-row__meta">{c.story.title} · {c.collection === 'beyond-two-worlds' ? 'Beyond Two Worlds' : 'Beyond the Work'} · {c.ref}</span></span>
+            <span class="nl-row__side">
+              <span class:list={['badge', c.status === 'sent' ? 'badge--published' : c.status === 'draft' ? 'badge--draft' : 'badge--changed']}>{STATUS_LABEL[c.status] ?? c.status}</span>
+              <span class="nl-row__when">{c.status === 'scheduled' && c.scheduled_at ? describe(Date.parse(c.scheduled_at), c.schedule_zone ?? DEFAULT_ZONE) : c.sent_at ? `Sent ${when(c.sent_at)}` : `Updated ${when(c.updated_at)}`}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</StudioLayout>
+<style>
+  .nl-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .sub { color: var(--grey); margin: .5rem 0 0; max-width: 44rem; }
+  .nl-h2 { margin: 2rem 0 .75rem; }
+  .empty { color: var(--grey); }
+  .nl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+  .nl-row { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 1rem; background: var(--white); border: 1px solid var(--line); text-decoration: none; color: inherit; flex-wrap: wrap; }
+  .nl-row:hover, .nl-row:focus-visible { border-color: var(--black); }
+  .nl-row__main { display: grid; gap: .2rem; min-width: 0; }
+  .nl-row__meta, .nl-row__when { color: var(--grey); font-size: .85rem; }
+  .nl-row__side { display: grid; gap: .3rem; justify-items: end; text-align: right; }
+  @media (max-width: 40rem) { .nl-row__side { justify-items: start; text-align: left; } }
+</style>

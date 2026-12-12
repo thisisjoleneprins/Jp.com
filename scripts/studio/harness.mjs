@@ -16,17 +16,19 @@ export async function createHarness({ extraEnv = {} } = {}) {
   const hash = await new Promise((res, rej) => { const salt = randomBytes(16); scrypt(PASSWORD, salt, 32, { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 },
     (e, k) => (e ? rej(e) : res(['scrypt', 2 ** 17, 8, 1, salt.toString('base64url'), k.toString('base64url')].join(':')))); });
   const env = { ...process.env, DATABASE_URL, MEDIA_STORE_DIR: join(dir, 'media'), HOST: '127.0.0.1', PORT: String(PORT), STUDIO_OWNER_EMAIL: EMAIL, STUDIO_OWNER_PASSWORD_HASH: hash, ...extraEnv };
-  delete env.VERCEL; delete env.BLOB_READ_WRITE_TOKEN; delete env.ANTHROPIC_API_KEY; delete env.BOOKING_ENABLED; delete env.BOOKING_EVENT_URL;
+  delete env.VERCEL; delete env.VERCEL_ENV; delete env.BLOB_READ_WRITE_TOKEN; delete env.ANTHROPIC_API_KEY; delete env.BOOKING_ENABLED; delete env.BOOKING_EVENT_URL;
+  for (const k of Object.keys(env)) if (/^(NEWSLETTER_|RESEND_)/.test(k) && !(k in extraEnv)) delete env[k];
   let server;
   const h = {
-    dir, BASE, EMAIL, PASSWORD, env,
+    dir, BASE, EMAIL, PASSWORD, env, log: '',
     async withDb(fn) { const db = await connect(DATABASE_URL); try { return await fn(db); } finally { await db.close(); } },
     async seed() { return h.withDb(async (db) => { await migrate(db); return push(db); }); },
     async start(overrides = {}) {
       const runEnv = { ...env, ...overrides };
       for (const [k, v] of Object.entries(overrides)) if (v === undefined) delete runEnv[k];
       server = spawn(process.execPath, ['dist/server/entry.mjs'], { env: runEnv, stdio: ['ignore', 'pipe', 'pipe'] });
-      server.stderr.on('data', (d) => { const s = String(d); if (!/ExperimentalWarning/.test(s)) process.stderr.write(`[server] ${s}`); });
+      server.stderr.on('data', (d) => { const s = String(d); h.log += s; if (!/ExperimentalWarning/.test(s)) process.stderr.write(`[server] ${s}`); });
+      server.stdout.on('data', (d) => { h.log += String(d); });
       for (let i = 0; i < 100; i++) { try { if ((await fetch(`${BASE}/studio/login`)).ok) return; } catch {} await new Promise((r) => setTimeout(r, 150)); }
       throw new Error('server did not start');
     },

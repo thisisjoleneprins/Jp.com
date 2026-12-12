@@ -1,7 +1,7 @@
 /**
  * Studio form specs (milestone 3B): which parts of each document Jolene edits, with plain-language labels.
  * Shared by the browser form engine and the server merge. Anything not listed here (ids, provenance, the hero
- * video files, brand/site URL, collection keys, newsletter switch) is never shown and is preserved on save.
+ * video files, brand/site URL, collection keys) is never shown and is preserved on save.
  */
 export type Field =
   | { type: 'text' | 'textarea' | 'url' | 'email'; key: string; label: string; help?: string; rows?: number; max?: number; optional?: boolean; ai?: boolean }
@@ -106,7 +106,9 @@ export const SITE_SPECS: Record<string, DocSpec> = {
       { type: 'list', key: 'nav', label: 'Menu', itemLabel: 'Menu item', titleKey: 'label', min: 1, max: 8, help: 'Order, labels and destinations of the main menu (also used in the footer).', item: { type: 'link', key: '', label: 'Menu item' } },
       { type: 'group', key: 'footer', label: 'Footer', fields: [
         { type: 'text', key: 'headline', label: 'Footer headline', max: 240, ai: true },
-        { type: 'text', key: 'newsletterHeading', label: 'Newsletter line', help: 'Shown once the newsletter sign-up is live (phase 4).', max: 480, ai: true },
+        { type: 'text', key: 'newsletterHeading', label: 'Newsletter line', help: 'Heading above the newsletter sign-up. Shown even while the sign-up form is off.', max: 480, ai: true },
+        { type: 'boolean', key: 'newsletterEnabled', label: 'Show the newsletter sign-up form', help: 'Takes effect when you publish, and only on a site whose newsletter sending is set up (see the status above). Readers confirm by email before anything is sent to them.' },
+        { type: 'text', key: 'newsletterPrivacyHref', label: 'Privacy notice link (optional)', help: 'Shown under the sign-up form. A page on this site such as /privacy, or a full https:// address.', max: 500, optional: true },
         { type: 'text', key: 'copyrightName', label: 'Copyright name', max: 240 },
       ] },
       { type: 'list', key: 'collections', label: 'Story collections', fixed: true, itemLabel: 'Collection', titleKey: 'label', help: 'Names of the two story collections.', item: { type: 'group', key: '', label: 'Collection', fields: [{ type: 'text', key: 'label', label: 'Name', max: 200 }] } },

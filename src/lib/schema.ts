@@ -67,6 +67,8 @@ export const settings = z.object({
     headline: z.string(),
     newsletterHeading: z.string(),
     newsletterEnabled: z.boolean(),
+    /** Optional link to the privacy notice under the sign-up form (a site path or an https URL). */
+    newsletterPrivacyHref: z.string().max(500).regex(/^(\/(?!\/)|https:\/\/)[^\s"'<>]*$/).optional(),
     copyrightName: z.string(),
   }),
   collections: z.array(z.object({ key: collectionKey, label: z.string() })).length(2),

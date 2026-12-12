@@ -108,7 +108,9 @@ const embedded = JSON.stringify(data ?? null).replace(/</g, '\\u003c');
       badge.className = `badge badge--${s}`;
       badge.textContent = { draft: 'Draft · private', published: 'Published', changed: 'Published · changes not yet live' }[s];
       $('#btn-unpublish').hidden = !state.isPublished;
-      $('#live-link').innerHTML = state.isPublished ? `Live at <a href="/blog/${doc.draft.slug}" target="_blank" rel="noopener">/blog/${doc.draft.slug} ↗</a>` : 'Not visible on the site.';
+      $('#live-link').innerHTML = state.isPublished
+        ? `Live at <a href="/blog/${doc.draft.slug}" target="_blank" rel="noopener">/blog/${doc.draft.slug} ↗</a><br><a href="/studio/newsletter/new?story=${encodeURIComponent(doc.id)}">Prepare a newsletter about this story</a> (nothing is sent until you confirm)`
+        : 'Not visible on the site.';
       $('#save-state').textContent = dirty ? 'Unsaved changes' : 'All changes saved';
     }
     function markDirty() { dirty = true; clearErrors(); renderStatus(); }
@@ -172,10 +174,11 @@ const embedded = JSON.stringify(data ?? null).replace(/</g, '\\u003c');
       say(l.kind, `Published. <a href="${r.json.url}" target="_blank" rel="noopener">View the story ↗</a>${l.extra}`);
     }
     async function unpublish() {
-      if (busy || !confirm('Take this story off the site? The draft is kept, and you can publish it again later.')) return;
+      if (busy || !confirm('Take this story off the site? The draft is kept, and you can publish it again later.\n\nIf this story was already sent in a newsletter, the “Read the story” link in those emails stops working while it is unpublished.')) return;
       setBusy(true, 'Unpublishing…');
       const r = await call(`/api/studio/stories/${doc.id}/unpublish`, 'POST', {});
       setBusy(false);
+      if (r.status === 409 && r.json.issue) { renderStatus(); return say('error', `${esc(r.json.error)} <a href="${esc(r.json.issue)}">Open the newsletter issue</a>.`); }
       if (r.status !== 200) { renderStatus(); return handleFailure(r, 'Unpublish'); }
       state = { isPublished: false, publishedVersion: null }; renderStatus();
       const l = liveText(r.json.live);

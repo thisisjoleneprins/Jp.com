@@ -157,17 +157,23 @@ export async function publishStory(id: string, version: number, actor: string): 
   return { ok: true, doc: toDoc(rows[0]), story: r.data };
 }
 
-export async function unpublishStory(id: string, actor: string): Promise<{ ok: true; doc: StoryDoc; slug: string } | Fail> {
+export async function unpublishStory(id: string, actor: string): Promise<{ ok: true; doc: StoryDoc; slug: string } | (Fail & { issue?: string })> {
+  // A newsletter issue that is scheduled, sending or unresolved holds the story (newsletter_holds, Phase 5B). The hold is
+  // checked on the same row this statement updates, so an approval racing this unpublish can't both succeed.
   const rows = await (await db()).query(
     `WITH upd AS (
        UPDATE content_documents SET published = NULL, published_version = NULL, published_at = NULL, updated_by = 'studio'
-       WHERE kind = 'story' AND id = $1 AND published IS NOT NULL
+       WHERE kind = 'story' AND id = $1 AND published IS NOT NULL AND cardinality(newsletter_holds) = 0
        RETURNING id, draft, published, draft_version, published_version, draft_updated_at, published_at),
      rev AS (INSERT INTO content_revisions (kind, id, action, data, actor) SELECT 'story', id, 'unpublish', NULL, $2 FROM upd)
      SELECT * FROM upd`, [id, actor]);
   if (!rows.length) {
     const doc = await getStoryDoc(id);
-    return doc ? { ok: false, status: 409, error: 'This story is not published.' } : { ok: false, status: 404, error: 'This story no longer exists.' };
+    if (!doc) return { ok: false, status: 404, error: 'This story no longer exists.' };
+    const [h] = await (await db()).query<{ holds: string[] }>(`SELECT newsletter_holds AS holds FROM content_documents WHERE kind = 'story' AND id = $1`, [id]);
+    if (doc.isPublished && h?.holds?.length) return { ok: false, status: 409, issue: `/studio/newsletter/${h.holds[0]}`,
+      error: 'A newsletter issue about this story is scheduled, being sent or waiting for review, so the story can’t be unpublished yet: the email links to it. Cancel or finish the issue first.' };
+    return { ok: false, status: 409, error: 'This story is not published.' };
   }
   const doc = toDoc(rows[0]);
   return { ok: true, doc, slug: doc.draft.slug };

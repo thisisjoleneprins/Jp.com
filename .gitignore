@@ -11,3 +11,9 @@ __pycache__/
 *.pyc
 .neon
 .data/
+
+# Files Claude delivered to this folder (screenshots etc.), not part of the site
+Claude outputs/
+
+# Briefs, notes and docs stay on this Mac, never in the public repository
+*.md

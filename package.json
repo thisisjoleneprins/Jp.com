@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.23.4"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "astro dev",
@@ -26,7 +26,11 @@
     "studio:dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/studio/dev.mjs",
     "test:3b": "node scripts/studio/acceptance-3b.mjs",
     "test:4a": "node scripts/studio/booking-4a.mjs",
-    "test:4a:browser": "node scripts/studio/booking-browser-4a.mjs"
+    "test:4a:browser": "node scripts/studio/booking-browser-4a.mjs",
+    "test:5a": "node scripts/studio/newsletter-5a.mjs",
+    "test:5a:browser": "node scripts/studio/newsletter-browser-5a.mjs",
+    "test:5b": "node scripts/studio/newsletter-5b.mjs",
+    "test:5b:browser": "node scripts/studio/newsletter-browser-5b.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",

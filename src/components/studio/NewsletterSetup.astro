@@ -1,0 +1,21 @@
+---
+/** What newsletter sending can do on this deployment (shown on the Newsletter pages). */
+import { deliveryStatus } from '../../lib/server/newsletter/campaigns';
+const d = deliveryStatus();
+---
+<div class:list={['notice', d.simulated ? 'notice--warn' : d.send.ok ? 'notice--ok' : 'notice--warn']} id="nl-setup">
+  {d.simulated
+    ? <p><strong>Test mail on this computer.</strong> Previews, test emails and sends are simulated: nothing leaves this machine.</p>
+    : d.provider === 'resend'
+      ? <p><strong>Connected to Resend.</strong></p>
+      : <p><strong>Newsletter sending isn’t set up on this site yet.</strong> You can still write, save and preview issues.</p>}
+  <ul class="nl-setup__list">
+    <li>Writing and preview: <strong>available</strong></li>
+    <li>Test email: {d.test.ok ? <strong>available ({d.test.inboxes} test inbox{d.test.inboxes === 1 ? '' : 'es'})</strong> : <span>unavailable — {d.test.reason}</span>}</li>
+    <li>Send to subscribers: {d.send.ok ? <strong>available{d.send.allowlist ? ' (test audience only on this preview)' : ''}{!d.send.scheduling ? ' · scheduling off on this preview' : ''}</strong> : <span>unavailable — {d.send.reason}</span>}</li>
+  </ul>
+</div>
+<style>
+  .nl-setup__list { margin: .4rem 0 0; padding-left: 1.1rem; font-size: .9rem; }
+  #nl-setup p { margin: 0; }
+</style>

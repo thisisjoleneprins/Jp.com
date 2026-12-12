@@ -1,0 +1,391 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import NewsletterSetup from '../../../components/studio/NewsletterSetup.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { composerState } from '../../../lib/server/newsletter/campaigns';
+import { DEFAULT_ZONE } from '../../../lib/server/newsletter/schedule';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const state = await composerState(Astro.params.id ?? '');
+if (!state) Astro.response.status = 404;
+const embedded = JSON.stringify(state ? { state, created: Astro.url.searchParams.has('created'), zone: DEFAULT_ZONE } : null).replace(/</g, '\\u003c');
+---
+<StudioLayout title={state ? state.campaign.subject || 'Issue' : 'Not found'} owner={owner} wide>
+  <p><a href="/studio/newsletter">← Newsletter</a></p>
+  {!state ? (
+    <div class="notice notice--error"><h1>Issue not found</h1><p><a href="/studio/newsletter">Back to the newsletter</a>.</p></div>
+  ) : (
+    <div id="composer">
+      <div class="editor__top">
+        <div>
+          <p class="editor__url" id="ref"></p>
+          <h1 id="heading"></h1>
+        </div>
+        <div class="editor__state"><span id="status-badge" class="badge"></span> <span id="save-state" class="editor__saved" aria-live="polite"></span></div>
+      </div>
+      <div id="message" class="editor__message" role="status" aria-live="polite"></div>
+      <div class="nl-grid">
+        <div class="nl-main">
+          <section class="panel" aria-labelledby="h-compose">
+            <h2 id="h-compose">Email</h2>
+            <form id="form" novalidate>
+              <fieldset id="fields" class="nl-fields">
+                <fieldset class="field nl-audience" data-field="collection">
+                  <legend class="field__label">Who receives it</legend>
+                  <div id="audience" class="nl-audience__options"></div>
+                  <p class="field__hint">One collection per issue. Resend sends it to readers who confirmed that collection and haven’t unsubscribed — checked again at the moment of sending.</p>
+                  <p class="field__error"></p>
+                </fieldset>
+                <div class="field" data-field="subject"><label for="f-subject">Subject</label><input id="f-subject" type="text" maxlength="150" required /><p class="field__error"></p></div>
+                <div class="field" data-field="previewText"><label for="f-preview">Preview line <span class="field__hint">(optional)</span></label><p class="field__hint" id="h-preview">Shown after the subject in most inboxes.</p><input id="f-preview" type="text" maxlength="200" aria-describedby="h-preview" /><p class="field__error"></p></div>
+                <div class="field" data-field="intro"><label for="f-intro">Short introduction <span class="field__hint">(optional)</span></label><p class="field__hint" id="h-intro">A personal note above the story. Leave an empty line between paragraphs.</p><textarea id="f-intro" rows="5" maxlength="1500" aria-describedby="h-intro"></textarea><p class="field__error"></p></div>
+                <label class="nl-check"><input type="checkbox" id="f-image" /> Include the story’s main photo</label>
+              </fieldset>
+              <div class="nl-actions" id="draft-actions">
+                <button type="submit" class="btn" id="btn-save">Save draft</button>
+                <button type="button" class="btn btn--danger btn--small" id="btn-delete">Delete draft</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel" aria-labelledby="h-preview-title">
+            <div class="nl-preview__bar">
+              <h2 id="h-preview-title">Preview</h2>
+              <div class="nl-seg" role="group" aria-label="Format">
+                <button type="button" class="btn btn--small" data-format="html" aria-pressed="true">Email</button>
+                <button type="button" class="btn btn--small" data-format="text" aria-pressed="false">Plain text</button>
+              </div>
+              <div class="nl-seg" role="group" aria-label="Width">
+                <button type="button" class="btn btn--small" data-width="desktop" aria-pressed="true">Desktop</button>
+                <button type="button" class="btn btn--small" data-width="phone" aria-pressed="false">Phone</button>
+              </div>
+            </div>
+            <p class="nl-inbox"><span class="nl-inbox__from">Jolene Prins</span> <strong id="pv-subject"></strong> <span id="pv-line"></span></p>
+            <p class="field__hint">Built from the last saved version. Links point to the live site. The unsubscribe link only works in the real issue.</p>
+            <div class="nl-frame" id="frame-wrap"><iframe id="pv-frame" title="Email preview" sandbox="" referrerpolicy="no-referrer"></iframe></div>
+            <pre id="pv-text" class="nl-text" hidden></pre>
+          </section>
+        </div>
+
+        <aside class="nl-side">
+          <section class="panel" aria-labelledby="h-story">
+            <h2 id="h-story">Story</h2>
+            <div id="story"></div>
+          </section>
+          <NewsletterSetup />
+          <section class="panel" aria-labelledby="h-test" id="test-panel">
+            <h2 id="h-test">Test email</h2>
+            <p class="field__hint">Goes only to the configured test inbox. It never adds anyone to the newsletter and never sends to readers.</p>
+            <button type="button" class="btn" id="btn-test">Send test</button>
+            <p id="test-result" class="nl-result" role="status" aria-live="polite"></p>
+          </section>
+          <section class="panel" aria-labelledby="h-send" id="send-panel">
+            <h2 id="h-send">Send</h2>
+            <fieldset class="field nl-when">
+              <legend class="field__label">When</legend>
+              <label class="nl-check"><input type="radio" name="mode" value="now" checked /> Send now</label>
+              <label class="nl-check"><input type="radio" name="mode" value="schedule" /> Schedule</label>
+            </fieldset>
+            <div id="schedule-fields" class="nl-schedule" hidden>
+              <div class="field" data-field="schedule">
+                <div class="nl-schedule__row">
+                  <span><label for="f-date">Date</label><input id="f-date" type="date" /></span>
+                  <span><label for="f-time">Time</label><input id="f-time" type="time" step="300" /></span>
+                </div>
+                <p class="field__hint">Amsterdam time (<span id="zone"></span>). Resend sends it at that moment.</p>
+                <div id="offset-choice" hidden><label for="f-offset">That time happens twice</label><select id="f-offset"></select></div>
+                <p class="field__error" id="schedule-error"></p>
+              </div>
+            </div>
+            <button type="button" class="btn btn--primary" id="btn-review">Review and send…</button>
+          </section>
+          <section class="panel" aria-labelledby="h-status" id="status-panel" hidden>
+            <h2 id="h-status">Delivery</h2>
+            <div id="status"></div>
+            <div class="nl-actions">
+              <button type="button" class="btn" id="btn-refresh">Refresh status</button>
+              <button type="button" class="btn btn--danger" id="btn-cancel" hidden>Cancel</button>
+              <button type="button" class="btn btn--primary" id="btn-continue" hidden>Continue sending</button>
+              <button type="button" class="btn" id="btn-draft" hidden>Back to draft</button>
+            </div>
+          </section>
+          <section class="panel" aria-labelledby="h-history">
+            <h2 id="h-history">History</h2>
+            <ol id="history" class="nl-history"></ol>
+          </section>
+        </aside>
+      </div>
+
+      <dialog id="confirm" class="nl-dialog" aria-labelledby="confirm-title">
+        <form method="dialog">
+          <h2 id="confirm-title"></h2>
+          <dl class="nl-summary" id="confirm-list"></dl>
+          <p id="confirm-warn" class="notice notice--warn" hidden></p>
+          <p class="field__hint">Once Resend starts sending, emails that went out can’t be recalled. A schedule can be canceled until it starts.</p>
+          <div class="nl-actions">
+            <button value="cancel" class="btn" id="confirm-cancel">Go back</button>
+            <button value="ok" class="btn btn--primary" id="confirm-ok"></button>
+          </div>
+        </form>
+      </dialog>
+      <script type="application/json" id="nl-data" set:html={embedded}></script>
+    </div>
+  )}
+</StudioLayout>
+
+<style is:global>
+  #composer .nl-grid { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.5rem; align-items: start; }
+  #composer .nl-main, #composer .nl-side { display: grid; gap: 1.25rem; min-width: 0; }
+  #composer .panel { background: var(--white); border: 1px solid var(--line); padding: 1.1rem 1.2rem; display: grid; gap: .8rem; }
+  #composer .panel h2 { margin: 0; }
+  #composer .nl-fields { border: 0; padding: 0; margin: 0; display: grid; gap: 1rem; min-width: 0; }
+  #composer .nl-audience { border: 0; padding: 0; margin: 0; }
+  #composer .nl-audience__options { display: grid; gap: .4rem; }
+  #composer .nl-check { display: flex; gap: .55rem; align-items: center; min-height: 2.75rem; font-size: .95rem; }
+  #composer .nl-check input { width: 1.15rem; height: 1.15rem; margin: 0; }
+  #composer .nl-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  #composer .nl-preview__bar { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+  #composer .nl-preview__bar h2 { margin-right: auto; }
+  #composer .nl-seg { display: inline-flex; gap: 0; }
+  #composer .nl-seg .btn { border-radius: 0; }
+  #composer .nl-seg .btn[aria-pressed='true'] { background: var(--black); color: var(--white); }
+  #composer .nl-inbox { margin: 0; padding: .6rem .8rem; background: #faf7f5; border: 1px solid var(--line); font-size: .9rem; overflow-wrap: anywhere; }
+  #composer .nl-inbox__from { font-weight: 700; margin-right: .4rem; }
+  #composer #pv-line { color: var(--grey); }
+  #composer .nl-frame { background: #f5efeb; border: 1px solid var(--line); display: flex; justify-content: center; overflow: auto; }
+  #composer .nl-frame iframe { width: 100%; height: 900px; border: 0; background: #f5efeb; transition: width .2s; }
+  #composer .nl-frame[data-width='phone'] iframe { width: 375px; max-width: 100%; }
+  #composer .nl-text { white-space: pre-wrap; font: .85rem/1.5 ui-monospace, Menlo, monospace; background: #faf7f5; border: 1px solid var(--line); padding: 1rem; margin: 0; overflow-wrap: anywhere; }
+  #composer .nl-story__title { font-weight: 700; margin: 0; }
+  #composer .nl-story p { margin: .3rem 0; font-size: .9rem; }
+  #composer .nl-story a { overflow-wrap: anywhere; }
+  #composer .nl-result:empty { display: none; }
+  #composer .nl-result { margin: 0; font-size: .9rem; padding: .6rem .7rem; border-left: 3px solid var(--black); background: #faf7f5; }
+  #composer .nl-when { border: 0; margin: 0; padding: 0; }
+  #composer .nl-schedule__row { display: flex; gap: .6rem; flex-wrap: wrap; }
+  #composer .nl-schedule__row span { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
+  #composer .nl-schedule input, #composer .nl-schedule select { font: inherit; padding: .5rem .6rem; border: 1px solid #b9b0ad; border-radius: 2px; min-height: 2.75rem; }
+  #composer .nl-history { margin: 0; padding-left: 1.1rem; display: grid; gap: .5rem; font-size: .85rem; }
+  #composer .nl-history time { color: var(--grey); display: block; }
+  #composer .nl-dialog { max-width: 34rem; width: calc(100vw - 2rem); border: 1px solid var(--black); padding: 1.4rem; }
+  #composer .nl-dialog::backdrop { background: rgba(20, 4, 4, .45); }
+  #composer .nl-dialog form { display: grid; gap: 1rem; }
+  #composer .nl-dialog h2 { font-family: var(--serif); font-size: 1.5rem; margin: 0; }
+  #composer .nl-summary { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; margin: 0; }
+  #composer .nl-summary dt { font-weight: 700; }
+  #composer .nl-summary dd { margin: 0; overflow-wrap: anywhere; }
+  #composer .nl-status dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem .8rem; margin: 0; font-size: .9rem; }
+  #composer .nl-status dt { font-weight: 700; }
+  #composer .nl-status dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 62rem) {#composer .nl-grid { grid-template-columns: minmax(0, 1fr); } #composer .nl-frame iframe { height: 760px; } }
+  @media (max-width: 30rem) {#composer .nl-summary, #composer .nl-status dl { grid-template-columns: 1fr; } #composer .nl-summary dd { margin-bottom: .4rem; } }
+</style>
+
+<script>
+  import { call, esc, sessionEndedHtml } from '../../../scripts/studio/api';
+  const holder = document.getElementById('nl-data');
+  const boot = holder && JSON.parse(holder.textContent || 'null');
+  if (boot) {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+    const LABEL: Record<string, string> = { 'beyond-two-worlds': 'Beyond Two Worlds', 'beyond-the-work': 'Beyond the Work' };
+    let S = boot.state;
+    let dirty = false, busy = false, format: 'html' | 'text' = 'html';
+    const msg = $('#message');
+    const subject = $<HTMLInputElement>('#f-subject'), preview = $<HTMLInputElement>('#f-preview'), intro = $<HTMLTextAreaElement>('#f-intro'), image = $<HTMLInputElement>('#f-image');
+    $('#zone').textContent = `${boot.zone.replace('_', ' ')}`;
+
+    const say = (kind: 'ok' | 'error' | 'warn' | '', html: string) => { msg.className = `editor__message ${kind ? `notice notice--${kind}` : ''}`; msg.innerHTML = html; if (html) msg.scrollIntoView({ block: 'nearest' }); };
+    const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: boot.zone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+    const collection = () => (document.querySelector('input[name=collection]:checked') as HTMLInputElement | null)?.value ?? '';
+
+    function fill() {
+      const c = S.campaign;
+      subject.value = c.subject; preview.value = c.preview_text; intro.value = c.intro; image.checked = c.include_image;
+      $('#audience').innerHTML = Object.entries(LABEL).map(([k, l]) => `<label class="nl-check"><input type="radio" name="collection" value="${k}" ${c.collection === k ? 'checked' : ''}/> <span>Readers of ${esc(l)}${k === c.story.collection ? ' <span class="field__hint">(the story’s collection)</span>' : ''}</span></label>`).join('');
+      dirty = false;
+    }
+    function render() {
+      const c = S.campaign, draft = c.status === 'draft';
+      $('#heading').textContent = c.subject || 'Untitled issue';
+      $('#ref').textContent = `Issue ${c.ref}`;
+      const badge = $('#status-badge');
+      badge.className = `badge ${c.status === 'sent' ? 'badge--published' : draft ? 'badge--draft' : 'badge--changed'}`;
+      badge.textContent = S.statusLabel + (c.status === 'scheduled' && S.scheduleLabel ? ` · ${S.scheduleLabel}` : '');
+      ($('#fields') as HTMLFieldSetElement).disabled = !draft;
+      $('#draft-actions').hidden = !draft;
+      $('#send-panel').hidden = !draft;
+      $('#status-panel').hidden = draft;
+      // story
+      const st = S.story, sel = c.story;
+      const changed = st.published && st.currentVersion !== c.story_version;
+      $('#story').innerHTML = `<div class="nl-story">
+        <p class="nl-story__title">${esc(sel.title)}</p><p>${esc(sel.excerpt)}</p>
+        <p>Collection: ${esc(LABEL[sel.collection] ?? sel.collection)}</p>
+        <p>Link: <a href="/blog/${encodeURIComponent(sel.slug)}" target="_blank" rel="noopener">/blog/${esc(sel.slug)} ↗</a></p>
+        <p class="field__hint">${c.snapshot ? `Approved with published revision ${c.snapshot.storyVersion}.` : `Uses published revision ${c.story_version}.`}</p></div>
+        ${!st.published ? `<p class="notice notice--error">The story is no longer published, so this issue can’t be sent. Publish the story again first.</p>` : ''}
+        ${changed && draft ? `<div class="notice notice--warn"><p>The story was published again since you chose it (now revision ${st.currentVersion}${st.current.title !== sel.title ? `, title “${esc(st.current.title)}”` : ''}${st.current.excerpt !== sel.excerpt ? ', new excerpt' : ''}${st.current.slug !== sel.slug ? ', new address' : ''}${st.current.mainImage !== sel.mainImage ? ', new photo' : ''}). This email still uses revision ${c.story_version}.</p><button type="button" class="btn btn--small" id="btn-latest">Use the latest version</button></div>` : ''}
+        ${changed && !draft ? `<p class="field__hint">The story has changed since approval (now revision ${st.currentVersion}); the email keeps the approved version.</p>` : ''}`;
+      $('#btn-latest')?.addEventListener('click', () => void act('story', { version: c.version }));
+      // test + send availability
+      const d = S.delivery;
+      ($('#btn-test') as HTMLButtonElement).disabled = !d.test.ok;
+      if (!d.test.ok) $('#test-result').textContent = `Unavailable: ${d.test.reason}`;
+      ($('#btn-review') as HTMLButtonElement).disabled = !d.send.ok || !st.published;
+      (document.querySelector('input[name=mode][value=schedule]') as HTMLInputElement).disabled = d.send.ok && !d.send.scheduling;
+      // status
+      if (!draft) {
+        const rows: [string, string][] = [
+          ['Status', S.statusLabel], ['Audience', `Readers of ${LABEL[c.collection]}`],
+          ['When', c.send_mode === 'schedule' ? (S.scheduleLabel ?? '') : 'Send now'],
+          ['Reference', c.provider_name ?? c.ref],
+        ];
+        if (c.provider_status) rows.push(['At Resend', `${c.provider_status}${c.provider_checked_at ? ` (checked ${when(c.provider_checked_at)})` : ''}`]);
+        if (c.sent_at) rows.push(['Sent', when(c.sent_at)]);
+        $('#status').innerHTML = `<div class="nl-status">${c.review_reason ? `<p class="notice notice--error">${esc(c.review_reason)}</p>` : ''}
+          ${c.status === 'paused' ? '<p class="notice notice--warn">Not sent. Continue sending with the same approved email, or go back to draft to change it.</p>' : ''}
+          ${c.status === 'queued' ? '<p class="field__hint">Resend is sending now. Canceling stops the rest; emails already sent can’t be recalled.</p>' : ''}
+          <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+        $('#btn-cancel').hidden = !['scheduled', 'queued'].includes(c.status);
+        $('#btn-cancel').textContent = c.status === 'queued' ? 'Stop sending' : 'Cancel schedule';
+        $('#btn-continue').hidden = c.status !== 'paused';
+        $('#btn-draft').hidden = c.status !== 'paused';
+        $('#btn-refresh').hidden = c.status === 'sent' || c.status === 'canceled';
+      }
+      $('#history').innerHTML = S.events.slice().reverse().map((e: any) => `<li><time datetime="${esc(new Date(e.at).toISOString())}">${esc(when(e.at))}</time>${esc(e.detail || e.kind)}</li>`).join('');
+      $('#save-state').textContent = draft ? (dirty ? 'Unsaved changes' : 'All changes saved') : '';
+    }
+    async function loadPreview() {
+      const r = await call(`/api/studio/newsletter/${S.campaign.id}/preview`);
+      if (r.status !== 200) return;
+      ($('#pv-frame') as HTMLIFrameElement).srcdoc = r.json.html;
+      $('#pv-text').textContent = r.json.text;
+      $('#pv-subject').textContent = r.json.subject;
+      $('#pv-line').textContent = S.campaign.preview_text ? `— ${S.campaign.preview_text}` : '';
+    }
+    function showErrors(fields: Record<string, string[]> = {}) {
+      document.querySelectorAll('.field--invalid').forEach((f) => f.classList.remove('field--invalid'));
+      document.querySelectorAll('.field__error').forEach((e) => { if (e.id !== 'schedule-error') e.textContent = ''; });
+      for (const [k, list] of Object.entries(fields)) {
+        const f = document.querySelector(`[data-field=${CSS.escape(k)}]`); f?.classList.add('field--invalid');
+        const e = f?.querySelector('.field__error'); if (e) e.textContent = list.join(' ');
+      }
+      (document.querySelector('.field--invalid input, .field--invalid textarea') as HTMLElement | null)?.focus();
+    }
+    function failure(r: { status: number; json: any }, action: string) {
+      if (r.json?.state) { S = r.json.state; render(); }
+      if (r.status === 401) return say('error', sessionEndedHtml(action));
+      if (r.status === 422 && r.json.fields) { showErrors(r.json.fields); return say('error', esc(r.json.error)); }
+      if (r.status === 409 && r.json.code === 'stale') {
+        say('error', `${esc(r.json.error)} <button type="button" class="btn btn--small" id="reload">Reload latest</button><textarea class="conflict" readonly rows="4"></textarea>`);
+        (msg.querySelector('.conflict') as HTMLTextAreaElement).value = JSON.stringify(payload(), null, 2);
+        msg.querySelector('#reload')!.addEventListener('click', () => { dirty = false; location.reload(); });
+        return;
+      }
+      say('error', esc(r.json.error ?? 'Something went wrong.'));
+    }
+    const payload = () => ({ version: S.campaign.version, subject: subject.value, previewText: preview.value, intro: intro.value, collection: collection(), includeImage: image.checked });
+    function setBusy(on: boolean) { busy = on; document.querySelectorAll<HTMLButtonElement>('#composer .btn').forEach((b) => { if (on) { b.dataset.wasDisabled = String(b.disabled); b.disabled = true; } else { b.disabled = b.dataset.wasDisabled === 'true'; } }); }
+    async function save(): Promise<boolean> {
+      if (busy) return false;
+      setBusy(true); $('#save-state').textContent = 'Saving…';
+      const r = await call(`/api/studio/newsletter/${S.campaign.id}`, 'PUT', payload());
+      setBusy(false);
+      if (r.status === 200) {
+        S.campaign = r.json.campaign; dirty = false; showErrors(); render();
+        $('#save-state').textContent = `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+        void loadPreview(); return true;
+      }
+      render(); failure(r, 'Save draft'); return false;
+    }
+    async function act(action: string, body: any = {}, label = action) {
+      if (busy) return null;
+      if (S.campaign.status === 'draft' && dirty && !['test', 'check', 'send'].includes(action) && !(await save())) return null;
+      setBusy(true);
+      const r = await call(`/api/studio/newsletter/${S.campaign.id}/${action}`, 'POST', body);
+      setBusy(false);
+      if (r.status === 200) {
+        if (r.json.state) S = r.json.state;
+        if (action === 'story' || action === 'draft' || action === 'cancel') fill();
+        render(); void loadPreview();
+        if (r.json.message) say(r.json.kind === 'error' ? 'error' : r.json.kind === 'warn' ? 'warn' : 'ok', esc(r.json.message));
+        return r;
+      }
+      failure(r, label); return r;
+    }
+
+    $('#form').addEventListener('input', () => { dirty = true; render(); });
+    $('#form').addEventListener('submit', (e) => { e.preventDefault(); void save(); });
+    $('#btn-delete').addEventListener('click', async () => {
+      if (!confirm('Delete this draft issue? Nothing has been sent.')) return;
+      const r = await call(`/api/studio/newsletter/${S.campaign.id}`, 'DELETE', { version: S.campaign.version });
+      if (r.status === 200) location.href = '/studio/newsletter'; else failure(r, 'Delete draft');
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-format]').forEach((b) => b.addEventListener('click', () => {
+      format = b.dataset.format as 'html' | 'text';
+      document.querySelectorAll('[data-format]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $('#frame-wrap').hidden = format !== 'html'; $('#pv-text').hidden = format !== 'text';
+    }));
+    document.querySelectorAll<HTMLButtonElement>('[data-width]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-width]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $('#frame-wrap').dataset.width = b.dataset.width;
+    }));
+    $('#btn-test').addEventListener('click', async () => {
+      if (dirty && !(await save())) return;
+      const opKey = crypto.randomUUID();
+      $('#test-result').textContent = 'Sending test…';
+      const r = await act('test', { version: S.campaign.version, opKey }, 'Send test');
+      $('#test-result').textContent = r?.status === 200 ? r.json.message : r ? (r.json.error ?? 'The test email failed.') : '';
+      if (r?.status === 200) say('', '');
+    });
+    // schedule fields
+    document.querySelectorAll<HTMLInputElement>('input[name=mode]').forEach((i) => i.addEventListener('change', () => { $('#schedule-fields').hidden = mode() !== 'schedule'; $('#btn-review').textContent = mode() === 'schedule' ? 'Review and schedule…' : 'Review and send…'; }));
+    const mode = () => (document.querySelector('input[name=mode]:checked') as HTMLInputElement).value as 'now' | 'schedule';
+    const timing = () => ({ mode: mode(), date: $<HTMLInputElement>('#f-date').value, time: $<HTMLInputElement>('#f-time').value, offset: $('#offset-choice').hidden ? undefined : $<HTMLSelectElement>('#f-offset').value, zone: boot.zone });
+    ['#f-date', '#f-time'].forEach((s) => $(s).addEventListener('change', () => { $('#offset-choice').hidden = true; $('#schedule-error').textContent = ''; }));
+    const dialog = $<HTMLDialogElement>('#confirm');
+    $('#btn-review').addEventListener('click', async () => {
+      if (dirty && !(await save())) return;
+      $('#schedule-error').textContent = '';
+      const body = { version: S.campaign.version, storyVersion: S.campaign.story_version, ...timing() };
+      const r = await act('check', body, 'Review and send');
+      if (!r) return;
+      if (r.status !== 200) {
+        if (r.json.code === 'ambiguous' && r.json.options) {
+          $('#f-offset').innerHTML = r.json.options.map((o: any) => `<option value="${o.offset}">${esc(o.label)}</option>`).join('');
+          $('#offset-choice').hidden = false; ($('#f-offset') as HTMLSelectElement).focus();
+        }
+        if (r.json.fields?.schedule) $('#schedule-error').textContent = r.json.fields.schedule.join(' ');
+        return;
+      }
+      say('', '');
+      const t = r.json.timing;
+      $('#confirm-title').textContent = t.mode === 'now' ? 'Send this issue now?' : 'Schedule this issue?';
+      const list: [string, string][] = [['Subject', r.json.subject], ['Story', `${r.json.story} (published revision ${r.json.storyVersion})`], ['Audience', `Readers who chose ${LABEL[r.json.collection]}. Resend checks who is still subscribed at the moment of sending.`], ['When', t.mode === 'now' ? 'Now' : t.label]];
+      $('#confirm-list').innerHTML = list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+      const w = $('#confirm-warn'); w.hidden = !r.json.newerStory;
+      w.textContent = r.json.newerStory ? 'The story has been published again since you chose it. This email uses the earlier revision shown above. Go back and press “Use the latest version” if you want the newer one.' : '';
+      $('#confirm-ok').textContent = t.mode === 'now' ? 'Send now' : 'Schedule';
+      dialog.dataset.body = JSON.stringify(body);
+      dialog.showModal(); $('#confirm-cancel').focus();
+    });
+    dialog.addEventListener('close', async () => {
+      if (dialog.returnValue !== 'ok') return;
+      const body = JSON.parse(dialog.dataset.body || '{}');
+      say('', 'Sending to Resend…');
+      await act('send', { ...body, confirm: true }, 'Send');
+    });
+    $('#btn-refresh').addEventListener('click', () => void act('status', {}, 'Refresh status'));
+    $('#btn-continue').addEventListener('click', () => { if (confirm('Continue sending the approved email?')) void act('continue', {}, 'Continue sending'); });
+    $('#btn-draft').addEventListener('click', () => void act('draft', {}, 'Back to draft'));
+    $('#btn-cancel').addEventListener('click', () => {
+      const q = S.campaign.status === 'queued' ? 'Stop sending? Readers who already received it keep it — sent emails can’t be recalled.' : 'Cancel the schedule? Nothing will be sent, and the issue becomes a draft again.';
+      if (confirm(q)) void act('cancel', {}, 'Cancel');
+    });
+    window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+    document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's' && S.campaign.status === 'draft') { e.preventDefault(); void save(); } });
+    fill(); render(); void loadPreview();
+    if (boot.created) say('ok', 'Issue created as a private draft. Nothing is sent until you confirm.');
+  }
+</script>

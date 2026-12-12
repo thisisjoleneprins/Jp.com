@@ -2,6 +2,7 @@
 import StudioLayout from '../../layouts/StudioLayout.astro';
 import { guardPage } from '../../lib/server/auth';
 import { db } from '../../lib/server/db';
+import { listCampaigns } from '../../lib/server/newsletter/campaigns';
 export const prerender = false;
 const owner = await guardPage(Astro);
 if (owner instanceof Response) return owner;
@@ -10,6 +11,8 @@ const rows = await (await db()).query<{ kind: string; total: number; drafts: num
           count(*) FILTER (WHERE published IS NOT NULL AND published_version IS DISTINCT FROM draft_version)::int AS changed
    FROM content_documents GROUP BY kind`);
 const k = Object.fromEntries(rows.map((r) => [r.kind, r]));
+const issues = await listCampaigns();
+const nl = { drafts: issues.filter((c) => c.status === 'draft').length, scheduled: issues.filter((c) => c.status === 'scheduled').length, review: issues.filter((c) => c.status === 'needs_review' || c.status === 'paused').length, sent: issues.filter((c) => c.status === 'sent').length };
 const pending = (kind: string) => (k[kind]?.changed ?? 0);
 const areas = [
   { href: '/studio/stories', title: 'Stories', text: `${(k.story?.total ?? 0) - (k.story?.drafts ?? 0)} published · ${k.story?.drafts ?? 0} drafts`, pending: pending('story') },
@@ -17,6 +20,7 @@ const areas = [
   { href: '/studio/gallery', title: 'Gallery', text: `${k.gallery_pair?.total ?? 0} photo pairs on the home page`, pending: pending('gallery_pair') },
   { href: '/studio/press', title: 'Press & media', text: `${k.media_entry?.total ?? 0} articles, interviews and features`, pending: pending('media_entry') },
   { href: '/studio/images', title: 'Images', text: `${k.asset?.total ?? 0} files · upload, replace, alt text, credits, focus`, pending: pending('asset') },
+  { href: '/studio/newsletter', title: 'Newsletter', text: `${nl.sent} sent · ${nl.scheduled} scheduled · ${nl.drafts} draft${nl.drafts === 1 ? '' : 's'}`, pending: 0, attention: nl.review },
   { href: '/studio/site', title: 'Site', text: 'Menu, footer, collections and the author bio', pending: pending('settings') + pending('author') },
 ];
 ---
@@ -29,6 +33,7 @@ const areas = [
         <h2>{a.title}</h2>
         <p>{a.text}</p>
         {a.pending > 0 && <span class="badge badge--changed">{a.pending} change{a.pending === 1 ? '' : 's'} not yet live</span>}
+        {'attention' in a && (a.attention ?? 0) > 0 && <span class="badge badge--changed">{a.attention} need{a.attention === 1 ? 's' : ''} your attention</span>}
       </a>
     ))}
   </div>

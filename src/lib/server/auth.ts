@@ -112,7 +112,10 @@ export async function guardPage(Astro: AstroGlobal): Promise<Owner | Response> {
   const owner = await currentOwner(Astro);
   if (owner) return owner;
   const next = Astro.url.pathname + Astro.url.search;
-  return Astro.redirect(`/studio/login?next=${encodeURIComponent(next)}`, 303);
+  // A fresh Response (Astro.redirect would drop the private headers set above): never cached, never indexed.
+  const headers = new Headers({ Location: `/studio/login?next=${encodeURIComponent(next)}` });
+  markPrivate(headers);
+  return new Response(null, { status: 303, headers });
 }
 
 /** Guard for Studio API routes: returns the owner, or a JSON error response. */

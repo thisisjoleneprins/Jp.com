@@ -4,6 +4,7 @@ import EditorShell from '../../../components/studio/EditorShell.astro';
 import { guardPage } from '../../../lib/server/auth';
 import { getDoc, listDocs, publishIssues } from '../../../lib/server/studio-docs';
 import { SITE_SPECS } from '../../../lib/studio/specs';
+import { newsletterConfig } from '../../../lib/server/newsletter/config';
 export const prerender = false;
 const owner = await guardPage(Astro);
 if (owner instanceof Response) return owner;
@@ -12,10 +13,14 @@ const spec = SITE_SPECS[which];
 if (!spec) return Astro.redirect('/studio/site', 303);
 const doc = which === 'settings' ? await getDoc('settings', 'settings') : (await listDocs('author'))[0];
 if (!doc) return Astro.redirect('/studio/site', 303);
+const nl = newsletterConfig();
+const intro = which === 'settings'
+  ? `${spec.intro ?? ''} Newsletter sending on this site: ${nl.ready ? `set up (${nl.providerLabel}) — the sign-up form appears once “Show the newsletter sign-up form” is on and published.` : 'not set up yet — the sign-up form stays hidden even if switched on until the sending settings are added.'}`.trim()
+  : spec.intro;
 const cfg = { kind: which, id: doc.id, fields: spec.fields, doc, issues: publishIssues(which, doc.id, doc.draft), previewUrl: `/studio/preview/${which}/${doc.id}`, publicPath: which === 'author' ? '/blog' : '/' };
 ---
 <StudioLayout title={spec.title} owner={owner} wide>
-  <EditorShell title={spec.title} back={{ href: '/studio/site', label: 'Site' }} publicPath={cfg.publicPath} intro={spec.intro} />
+  <EditorShell title={spec.title} back={{ href: '/studio/site', label: 'Site' }} publicPath={cfg.publicPath} intro={intro} />
   <script type="application/json" id="editor-config" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')}></script>
 </StudioLayout>
 <script>

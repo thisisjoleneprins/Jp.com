@@ -5,7 +5,7 @@ import vercel from '@astrojs/vercel';
 
 // Public pages stay prerendered except the ones that show stories (home, blog, articles, search index):
 // those render on request from the database and, on Vercel, are cached with ISR and refreshed on publish.
-// The Studio (/studio, /api/studio) is never cached. Locally the same code runs on a standalone Node server.
+// The Studio (/studio, /api/studio) and the newsletter confirmation/status pages (/newsletter/…) are never cached. Locally the same code runs on a standalone Node server.
 const onVercel = !!process.env.VERCEL;
 if (onVercel) {
   for (const key of ['DATABASE_URL', 'ISR_BYPASS_TOKEN']) {
@@ -20,7 +20,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   adapter: onVercel
-    ? vercel({ isr: { bypassToken: process.env.ISR_BYPASS_TOKEN, expiration: 600, exclude: [/^\/studio/, /^\/api\//, /^\/m\//] }, maxDuration: 60 })
+    ? vercel({ isr: { bypassToken: process.env.ISR_BYPASS_TOKEN, expiration: 600, exclude: [/^\/studio/, /^\/api\//, /^\/m\//, /^\/newsletter(\/|$)/] }, maxDuration: 60 })
     : node({ mode: 'standalone' }),
   security: {
     checkOrigin: true,
@@ -44,6 +44,23 @@ export default defineConfig({
       // Coaching bookings (Phase 4): read at request time; not secrets, but kept out of the client bundle and the Studio.
       BOOKING_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
       BOOKING_EVENT_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Newsletter (Phase 5): server-only, read at request time. See .env.example and README → Newsletter.
+      NEWSLETTER_SIGNUP_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_CAMPAIGNS_ENABLED: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_PROVIDER: envField.string({ context: 'server', access: 'secret', optional: true }),
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_FROM: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_REPLY_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
+      RESEND_SEGMENT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      RESEND_TOPIC_BEYOND_TWO_WORLDS: envField.string({ context: 'server', access: 'secret', optional: true }),
+      RESEND_TOPIC_BEYOND_THE_WORK: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_SITE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_RECIPIENT_ALLOWLIST: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_ALLOW_ALL_RECIPIENTS: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_TEST_RECIPIENTS: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_FAKE_DIR: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_SENDER_DETAILS: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEWSLETTER_PREVIEW_SCHEDULING: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: { ssr: { external: ['@electric-sql/pglite'] } },

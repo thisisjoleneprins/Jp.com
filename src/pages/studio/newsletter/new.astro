@@ -1,0 +1,40 @@
+---
+import StudioLayout from '../../../layouts/StudioLayout.astro';
+import { guardPage } from '../../../lib/server/auth';
+import { publishedStories } from '../../../lib/server/newsletter/campaigns';
+export const prerender = false;
+const owner = await guardPage(Astro);
+if (owner instanceof Response) return owner;
+const stories = await publishedStories();
+const wanted = Astro.url.searchParams.get('story') ?? '';
+const label = (k: string) => (k === 'beyond-two-worlds' ? 'Beyond Two Worlds' : 'Beyond the Work');
+---
+<StudioLayout title="New issue" owner={owner}>
+  <p><a href="/studio/newsletter">← Newsletter</a></p>
+  <h1>New issue</h1>
+  <p class="sub">Choose the published story this issue is about. You can edit the subject and add a short note next. Nothing is sent until you confirm.</p>
+  <form id="new-issue" class="nl-new">
+    <div class="field">
+      <label for="story">Published story</label>
+      <select id="story" name="story" required>
+        {stories.map((s) => <option value={s.id} selected={s.id === wanted}>{s.title} — {label(s.collection)}</option>)}
+      </select>
+      <p class="field__hint">Only published stories are listed. Drafts can’t be sent.</p>
+      <p class="field__error" id="err" role="alert"></p>
+    </div>
+    <button class="btn btn--primary" type="submit">Create issue</button>
+  </form>
+</StudioLayout>
+<style>.sub { color: var(--grey); max-width: 44rem; margin: .5rem 0 1.5rem; } .nl-new { display: grid; gap: 1rem; max-width: 36rem; }</style>
+<script>
+  import { call, sessionEndedHtml } from '../../../scripts/studio/api';
+  const form = document.getElementById('new-issue') as HTMLFormElement;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button')!; btn.disabled = true;
+    const r = await call('/api/studio/newsletter', 'POST', { storyId: (form.elements.namedItem('story') as HTMLSelectElement).value });
+    btn.disabled = false;
+    if (r.status === 201) { location.href = `/studio/newsletter/${r.json.id}?created`; return; }
+    const err = document.getElementById('err')!; if (r.status === 401) err.innerHTML = sessionEndedHtml('Create issue'); else err.textContent = r.json.error ?? 'Something went wrong.';
+  });
+</script>

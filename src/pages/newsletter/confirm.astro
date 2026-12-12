@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { inspect } from '../../lib/server/newsletter/service';
+import { noStore } from '../../lib/server/newsletter/http';
+import { getSettings } from '../../lib/content';
+import { STATUS_MESSAGES, CONSENT_TEXTS, CONSENT_VERSION } from '../../lib/newsletter';
+// Opening the link never subscribes anyone (email scanners fetch links): the reader presses the button, which POSTs.
+export const prerender = false;
+noStore(Astro.response.headers);
+const token = Astro.url.searchParams.get('token') ?? '';
+const page = await inspect(token);
+const { collections: all } = await getSettings();
+const labels = 'collections' in page ? page.collections.map((k) => all.find((c) => c.key === k)?.label ?? k) : [];
+const list = labels.length === 2 ? `${labels[0]} and ${labels[1]}` : labels[0];
+const msg = page.state === 'confirm' || page.state === 'retry' ? undefined : STATUS_MESSAGES[page.state];
+---
+<BaseLayout title="Confirm your subscription">
+  <meta slot="head" name="referrer" content="same-origin" />
+  <section class="wrap nl-page" aria-labelledby="nl-title">
+    {page.state === 'confirm' && (
+      <>
+        <h1 id="nl-title" class="headline-2">Confirm your subscription</h1>
+        <p class="nl-page__lead">You asked to receive new stories from <strong>{list}</strong> by email.</p>
+        <form method="post" action="/api/newsletter/confirm" class="nl-page__form">
+          <input type="hidden" name="token" value={token} />
+          <button class="btn" type="submit">Confirm subscription</button>
+        </form>
+        <p class="body-s nl-page__note">{CONSENT_TEXTS[page.consentVersion] ?? CONSENT_TEXTS[CONSENT_VERSION]} If you didn’t ask for this, close this page: nothing happens unless you confirm.</p>
+      </>
+    )}
+    {page.state === 'retry' && (
+      <>
+        <h1 id="nl-title" class="headline-2">Finish your subscription</h1>
+        <p class="nl-page__lead">You confirmed <strong>{list}</strong>, but we couldn’t finish setting it up. You won’t receive anything until this is complete.</p>
+        <form method="post" action="/api/newsletter/confirm" class="nl-page__form">
+          <input type="hidden" name="token" value={token} />
+          <button class="btn" type="submit">Try again</button>
+        </form>
+      </>
+    )}
+    {msg && (
+      <>
+        <h1 id="nl-title" class="headline-2">{msg.title}</h1>
+        <p class="nl-page__lead">{msg.text}</p>
+        <p><a class="text-link" href="/#newsletter">Back to the site</a></p>
+      </>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .nl-page { padding-block: clamp(3rem, 8vw, 7rem); }
+  .nl-page > * { max-width: var(--text-col); }
+  .nl-page__lead { font-size: var(--body-l); line-height: var(--body-l-lh); margin: 1.5rem 0 2rem; }
+  .nl-page__form { margin-bottom: 1.5rem; }
+  .nl-page__note { color: var(--grey); max-width: 36rem; }
+</style>
+
+<script>
+  // A double click must not send a second confirmation (the second would only report “busy”).
+  for (const f of document.querySelectorAll<HTMLFormElement>('.nl-page__form')) {
+    f.addEventListener('submit', () => { const b = f.querySelector('button'); if (b) setTimeout(() => { b.disabled = true; }, 0); });
+  }
+</script>

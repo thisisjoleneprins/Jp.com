@@ -19,7 +19,7 @@ const { title, owner, wide = false } = Astro.props;
       <a class="studio-bar__brand" href="/studio"><span class="studio-bar__mono">JP</span> Studio</a>
       {owner && (
         <nav class="studio-bar__nav" aria-label="Studio">
-          {[['/studio', 'Overview'], ['/studio/stories', 'Stories'], ['/studio/pages', 'Pages'], ['/studio/gallery', 'Gallery'], ['/studio/press', 'Press'], ['/studio/images', 'Images'], ['/studio/site', 'Site']].map(([href, label]) => (
+          {[['/studio', 'Overview'], ['/studio/stories', 'Stories'], ['/studio/pages', 'Pages'], ['/studio/gallery', 'Gallery'], ['/studio/press', 'Press'], ['/studio/images', 'Images'], ['/studio/newsletter', 'Newsletter'], ['/studio/site', 'Site']].map(([href, label]) => (
             <a href={href} aria-current={(href === '/studio' ? Astro.url.pathname.replace(/\/$/, '') === '/studio' : Astro.url.pathname.startsWith(href)) ? 'page' : undefined}>{label}</a>
           ))}
           <a href="/" target="_blank" rel="noopener">View site ↗</a>
@@ -47,7 +47,7 @@ const { title, owner, wide = false } = Astro.props;
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.6rem; padding: .55rem 1.1rem; border: 1px solid var(--black); background: var(--white); color: var(--black); font: inherit; font-size: .95rem; cursor: pointer; text-decoration: none; border-radius: 2px; }
   .btn:hover { background: var(--sand); }
   .btn--primary { background: var(--black); color: var(--white); }
-  .btn--primary:hover { background: #3a2a2a; }
+  .btn--primary:hover, .btn--primary:focus-visible { background: #3a2a2a; color: var(--white); }
   .btn--danger { border-color: #9b1c1c; color: #9b1c1c; }
   .btn[disabled] { opacity: .5; cursor: not-allowed; }
   .btn--small { min-height: 2rem; padding: .25rem .6rem; font-size: .85rem; }
