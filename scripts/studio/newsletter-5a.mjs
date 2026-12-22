@@ -120,13 +120,13 @@ try {
   await owner.signIn();
   ed = await owner.req('/studio/site/settings');
   ok('Studio status: set up (test mail)', ed.text.includes('set up (test mail'));
-  for (const p of ['/', '/blog', '/coaching', '/contact', '/my-story', '/media', '/blog/eavesdropping']) {
+  for (const p of ['/', '/blog', '/coaching', '/contact', '/my-story', '/media', '/blog/my-colleague-is-acting-strange']) {
     const res = await anon.req(p);
     ok(`form on ${p}`, res.status === 200 && formIn(res.text));
   }
   home = await anon.req('/');
   const form = home.text.match(/<form class="nl-form"[\s\S]*?<\/form>/)[0];
-  ok('both collections offered with current labels', form.includes('value="beyond-two-worlds"') && form.includes('Beyond Two Worlds') && form.includes('value="beyond-the-work"') && form.includes('Beyond the Work'));
+  ok('both collections offered with current labels', form.includes('value="beyond-two-worlds"') && form.includes('Beyond Borders') && form.includes('value="beyond-the-work"') && form.includes('In Practice'));
   ok('no choice checked by default', !/type="checkbox"[^>]*checked/.test(form));
   ok('email field labelled, autocomplete, required', /<label class="nl-form__label" for="nl-email"[^>]*>Email address<\/label>/.test(form) && /id="nl-email"[^>]*autocomplete="email"[^>]*required/.test(form));
   ok('choices grouped in a fieldset with a legend', /<fieldset[\s\S]*<legend[^>]*>Choose which stories you’d like<\/legend>/.test(form));
@@ -176,7 +176,7 @@ try {
   const mail = mailsTo('a@example.test')[0];
   ok('one confirmation email sent', mailsTo('a@example.test').length === 1);
   ok('From and Reply-To from settings', mail?.from === 'Jolene Prins <stories@example.test>' && mail?.replyTo === 'reply@example.test');
-  ok('email names the collection, has HTML and text, link on the trusted site URL', mail?.text.includes('Beyond Two Worlds') && mail?.html.includes('Open the confirmation page') && mail?.text.includes(`${h.BASE}/newsletter/confirm?token=`));
+  ok('email names the collection, has HTML and text, link on the trusted site URL', mail?.text.includes('Beyond Borders') && mail?.html.includes('Open the confirmation page') && mail?.text.includes(`${h.BASE}/newsletter/confirm?token=`));
   ok('confirmation sent with an idempotency key', Object.keys(state().idempotency).some((k) => /^jp-nl-confirm-[0-9a-f-]{36}$/.test(k)));
   let tok = tokenFor('a@example.test');
   const [row] = await sql(`SELECT * FROM newsletter_requests WHERE email = 'a@example.test'`);
@@ -190,7 +190,7 @@ try {
   ok('no contact created by fetching the link', !contact('a@example.test'));
   ok('request still pending', (await sql(`SELECT status FROM newsletter_requests WHERE email = 'a@example.test'`))[0].status === 'pending');
   let pg = await page(tok);
-  ok('page asks for an explicit confirmation', pg.status === 200 && pg.text.includes('Confirm your subscription') && pg.text.includes('Beyond Two Worlds') && /<form method="post" action="\/api\/newsletter\/confirm"/.test(pg.text));
+  ok('page asks for an explicit confirmation', pg.status === 200 && pg.text.includes('Confirm your subscription') && pg.text.includes('Beyond Borders') && /<form method="post" action="\/api\/newsletter\/confirm"/.test(pg.text));
   ok('page private: no-store, noindex, referrer never sent to other sites', /no-store/.test(pg.headers.get('cache-control')) && /noindex/.test(pg.headers.get('x-robots-tag')) && pg.headers.get('referrer-policy') === 'same-origin' && pg.text.includes('name="referrer" content="same-origin"'));
   ok('page loads nothing from other sites; canonical has no token', !/src="(https?:)?\/\//.test(pg.text) && !/<link[^>]+rel="(stylesheet|preload|preconnect|prefetch)"[^>]+href="(https?:)?\/\//.test(pg.text) && !/rel="canonical"[^>]*token/.test(pg.text));
   ok('page shows no address', !pg.text.includes('a@example.test'));
@@ -212,7 +212,7 @@ try {
   ok('B only → B, not A', eligible('b@example.test', 'B') && !eligible('b@example.test', 'A'));
   await join_('ab@example.test', ['A', 'B']);
   ok('both → A and B', eligible('ab@example.test', 'A') && eligible('ab@example.test', 'B'));
-  ok('confirmation email names both', mailsTo('ab@example.test')[0].text.includes('Beyond Two Worlds and Beyond the Work'));
+  ok('confirmation email names both', mailsTo('ab@example.test')[0].text.includes('Beyond Borders and In Practice'));
 
   step('a new contact with no explicit choice receives neither Topic (Topic defaults are opt-out)');
   setState((s) => { s.contacts.nochoice = { id: 'nochoice', email: 'nochoice@example.test', unsubscribed: false, segments: [SEGMENT], topics: {} }; });

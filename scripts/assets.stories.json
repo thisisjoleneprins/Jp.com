@@ -728,5 +728,23 @@
     "credit": "Olga Gavrilova / iStock",
     "alt": "A tram on a cobbled street lined with colourful tiled buildings",
     "maxWidth": 591
+  },
+  {
+    "id": "story-my-colleague-is-acting-strange-main",
+    "source": "Website pages/Website pages/04. Blog Article/Blogs In Practice/04. My colleque is acting weird/Image to be resized by Varsha, she knows what that means.jpg",
+    "widths": [
+      960,
+      1600
+    ],
+    "alt": "Jolene Prins standing in a grey suit beside a sunlit wall"
+  },
+  {
+    "id": "story-being-betrayed-main",
+    "source": "Website pages/Website pages/04. Blog Article/Blogs In Practice/05. Betrayel/Image to be resized by Varsha (she knows what that means).jpg",
+    "widths": [
+      960,
+      1600
+    ],
+    "alt": "Jolene Prins seated among the audience at an event"
   }
 ]

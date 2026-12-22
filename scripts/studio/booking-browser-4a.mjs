@@ -66,7 +66,7 @@ try {
   step('desktop · keyboard');
   {
     const { page, calls, ctx } = await context({ viewport: { width: 1440, height: 900 } });
-    for (const path of ['/', '/my-story', '/blog', '/contact', '/media', '/blog/eavesdropping']) { await page.goto(B + path); await page.waitForLoadState('networkidle'); }
+    for (const path of ['/', '/my-story', '/blog', '/contact', '/media', '/blog/my-colleague-is-acting-strange']) { await page.goto(B + path); await page.waitForLoadState('networkidle'); }
     ok('other pages make no scheduler requests', calls.length === 0, String(calls.length));
     await page.goto(B + '/coaching'); await page.waitForLoadState('networkidle');
     ok('Coaching does not contact the scheduler before activation', calls.length === 0);

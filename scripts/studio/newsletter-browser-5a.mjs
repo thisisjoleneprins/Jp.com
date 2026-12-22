@@ -97,7 +97,7 @@ try {
     const link = outbox().filter((m) => m.to === addr).at(-1)?.text.match(/https?:\/\/\S+\/newsletter\/confirm\?token=\S+/)?.[0];
     ok('confirmation email received by the test provider', !!link);
     await page.goto(link, { waitUntil: 'networkidle' });
-    ok('page title and choice shown', (await page.locator('h1').textContent()) === 'Confirm your subscription' && (await page.locator('.nl-page__lead').textContent()).includes('Beyond Two Worlds'));
+    ok('page title and choice shown', (await page.locator('h1').textContent()) === 'Confirm your subscription' && (await page.locator('.nl-page__lead').textContent()).includes('Beyond Borders'));
     await page.screenshot({ path: join(SHOTS, `confirm-${label.split(' ')[0]}.png`), fullPage: false });
     n = await tabTo(page, (a) => a.text === 'Confirm subscription');
     ok('keyboard reaches “Confirm subscription”', n > 0 && n <= 12, `${n} tabs`);

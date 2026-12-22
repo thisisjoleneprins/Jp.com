@@ -131,18 +131,24 @@ const labels = Object.fromEntries((await getSettings()).collections.map((c) => [
   .slide__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .slide__meta { display: flex; gap: 2rem; font-size: .75rem; margin: 1rem 0 0; padding-inline: var(--gutter) 0; }
   .slide:not(:first-child) .slide__meta, .slide:not(:first-child) .slide__title { padding-left: 1.5rem; }
-  .slide__title { padding: 1.5rem 0 0 var(--gutter); }
+  .slide__title { padding: 1.5rem 0 0 var(--gutter); font-size: clamp(1.65rem, 1.1rem + 2.1vw, 2.75rem); }
   .stories__controls { display: flex; align-items: center; gap: .75rem; margin-top: 2.5rem; }
   .stories__controls .btn { margin-left: auto; }
   .circle-btn { width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 1.5px solid var(--black); background: var(--white); color: var(--black); font-size: 1.25rem; cursor: pointer; transition: background-color .2s, color .2s; }
   .circle-btn:hover, .circle-btn:focus-visible { background: var(--black); color: var(--white); }
   .circle-btn:disabled { opacity: .3; cursor: default; background: var(--white); color: var(--black); }
 
-  .quote { margin-top: clamp(4rem, 8vw, 8rem); min-height: clamp(26rem, 45vw, 40rem); display: grid; align-items: start; color: var(--white); isolation: isolate; }
+  .quote { margin-top: clamp(4rem, 8vw, 8rem); min-height: clamp(26rem, 50vw, 42rem); display: grid; place-items: center; color: var(--white); isolation: isolate; }
   .quote :global(.quote__img) { position: absolute; inset: 0; z-index: -2; }
   .quote :global(.quote__img img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
-  .quote__scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20,4,4,.62) 0%, rgba(20,4,4,.3) 55%, rgba(20,4,4,.05) 100%); }
-  .quote__text { padding-block: clamp(2.5rem, 4.5vw, 4rem); max-width: calc(52rem + 2 * var(--gutter)); margin: 0; }
+  .quote__scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20,4,4,.32), rgba(20,4,4,.67) 50%, rgba(20,4,4,.5)); }
+  .quote__text { padding-block: clamp(2.5rem, 6vw, 5rem); max-width: calc(49rem + 2 * var(--gutter)); margin: 0; text-wrap: pretty; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .quote__text { animation: quote-focus linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+      @keyframes quote-focus { from { filter: blur(2px); transform: translateY(.6rem); } to { filter: none; transform: none; } }
+    }
+  }
 
   .gallery__grid { display: flex; flex-wrap: wrap; gap: 1.25rem .75rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
   .gallery__grid::after { content: ''; flex: 10 1 0; }

@@ -38,13 +38,15 @@ const leaked = [...got.keys()].filter((k) => !pub.has(k));
 ok('every published document round-trips unchanged', !missing.length && !changed.length, `${pub.size} published · missing ${missing.length} · changed ${changed.length} ${changed.slice(0, 3)}`);
 ok('drafts stay in the database', !leaked.length, `${before.length - pub.size} draft documents held back`);
 // publishing workflow on one story: unpublish → gone from snapshot; republish → back
-await db.query(`UPDATE content_documents SET published = NULL WHERE kind = 'story' AND id = 'eavesdropping'`);
+const publicStory = 'my-colleague-is-acting-strange';
+await db.query(`UPDATE content_documents SET published = NULL WHERE kind = 'story' AND id = $1`, [publicStory]);
 const out2 = out; await pull(db, out2); // same folder: the stale file must be removed
-ok('unpublished story leaves the snapshot', !readContent(out2).some((d) => d.kind === 'story' && d.id === 'eavesdropping'));
-await db.query(`UPDATE content_documents SET draft = jsonb_set(draft, '{title}', '"Eavesdropping (draft edit)"') WHERE kind = 'story' AND id = 'eavesdropping'`);
-await db.query(`UPDATE content_documents SET published = draft, published_at = now() WHERE kind = 'story' AND id = 'eavesdropping'`);
+ok('unpublished story leaves the snapshot', !readContent(out2).some((d) => d.kind === 'story' && d.id === publicStory));
+const editedTitle = 'My Colleague Is Acting Strange (draft edit)';
+await db.query(`UPDATE content_documents SET draft = jsonb_set(draft, '{title}', to_jsonb($2::text)) WHERE kind = 'story' AND id = $1`, [publicStory, editedTitle]);
+await db.query(`UPDATE content_documents SET published = draft, published_at = now() WHERE kind = 'story' AND id = $1`, [publicStory]);
 const out3 = out; await pull(db, out3);
-ok('publishing a draft edit reaches the snapshot', readContent(out3).find((d) => d.id === 'eavesdropping')?.data.title === 'Eavesdropping (draft edit)');
+ok('publishing a draft edit reaches the snapshot', readContent(out3).find((d) => d.id === publicStory)?.data.title === editedTitle);
 let blocked = false; try { await db.query(`INSERT INTO content_documents (kind, id, draft) VALUES ('story', 'Bad Slug', '{}')`); } catch { blocked = true; }
 ok('slug constraint enforced', blocked);
 await db.close(); [out].forEach((d) => rmSync(d, { recursive: true, force: true }));

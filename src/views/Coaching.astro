@@ -59,7 +59,7 @@ const preview = !!getPreview();
 <style>
   .coach-head { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3.5rem); }
   .coach-head h1 { max-width: 13ch; }
-  .coach-hero :global(img) { width: 100%; height: clamp(20rem, 48vw, 42rem); object-fit: cover; object-position: 30% 0%; }
+  .coach-hero :global(img) { width: 100%; height: clamp(20rem, 48vw, 42rem); object-fit: cover; object-position: 18% 22%; }
   .coach-services__sub { margin-top: 1.25rem; max-width: 40rem; }
   .tiles { display: grid; gap: .75rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
   .tile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; align-items: center; }
@@ -75,6 +75,7 @@ const preview = !!getPreview();
   .tile__toggle[aria-expanded='true']:hover .arrow { transform: rotate(-90deg) translateX(.375rem); }
   .coach-closing .text-col { display: grid; gap: 2rem; justify-items: start; }
   @media (max-width: 47.99rem) {
+    .coach-hero :global(img) { object-position: 12% 22%; }
     .tile { grid-template-columns: 1fr; }
     .tile--flip .tile__media { order: 0; }
     .tile__body { padding: 1.5rem var(--gutter) 2.5rem; }

@@ -30,7 +30,7 @@ try {
   const [story] = await h.withDb((db) => db.query(`SELECT id, published->>'title' AS t FROM content_documents WHERE kind = 'story' AND published->>'collection' = 'beyond-two-worlds' ORDER BY id LIMIT 1`));
   await h.withDb((db) => db.query(`UPDATE content_documents SET published = jsonb_set(published, '{footer,newsletterEnabled}', 'true'), draft = jsonb_set(draft, '{footer,newsletterEnabled}', 'true') WHERE kind = 'settings'`));
   await h.start(LIVE);
-  // Two confirmed readers of Beyond Two Worlds.
+  // Two confirmed readers of Beyond Borders.
   for (const [i, email] of ['reader1@example.test', 'reader2@example.test'].entries()) {
     await anon.req('/api/newsletter/subscribe', { method: 'POST', headers: { accept: 'application/json', 'x-forwarded-for': `10.7.0.${i + 1}` }, form: [['email', email], ['collection', 'beyond-two-worlds'], ['consent_version', '2026-12-11']] });
     const tok = state().outbox.filter((m) => m.to === email).at(-1).text.match(/token=([A-Za-z0-9_-]{43})/)[1];
@@ -103,7 +103,7 @@ try {
     const dialog = page.locator('#confirm');
     await dialog.waitFor({ state: 'visible' });
     const summary = await page.locator('#confirm-list').textContent();
-    ok('confirmation shows subject, story, audience and time', summary.includes(story.t) && summary.includes('Readers who chose Beyond Two Worlds') && (mode === 'now' ? summary.includes('Now') : /Europe\/Amsterdam, CE(S)?T/.test(summary)), summary.slice(0, 200));
+    ok('confirmation shows subject, story, audience and time', summary.includes(story.t) && summary.includes('Readers who chose Beyond Borders') && (mode === 'now' ? summary.includes('Now') : /Europe\/Amsterdam, CE(S)?T/.test(summary)), summary.slice(0, 200));
     ok('confirm button enabled and fully visible', !(await page.locator('#confirm-ok').isDisabled()) && (await page.locator('#confirm-ok').evaluate((b) => getComputedStyle(b).opacity)) === '1');
     ok('focus starts on “Go back” (safe default)', await page.evaluate(() => document.activeElement?.id === 'confirm-cancel'));
     const box = await dialog.boundingBox();

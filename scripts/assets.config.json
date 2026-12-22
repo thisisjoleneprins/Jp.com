@@ -44,6 +44,13 @@
       "maxWidth": 2400
     },
     {
+      "id": "coaching-hero-speaker",
+      "source": "Website pages/Website pages/08. My Services/Images/Main image/3679.jpg",
+      "crop": [0, 0.15, 1, 1],
+      "alt": "Jolene Prins holding a microphone and speaking on stage.",
+      "maxWidth": 2400
+    },
+    {
       "id": "coaching-organisations",
       "source": "Website pages/Website pages/08. My Services/Images/DSC_0868.JPG",
       "aspect": [

@@ -133,7 +133,7 @@ try {
   ok('editable text escaped (HTML and merge tags)', pv.html.includes('&lt;b&gt;bold&lt;/b&gt;') && pv.html.includes('&lt;script&gt;') && !pv.html.includes('<script>') && pv.html.includes('&#123;&#123;&#123;contact.email&#125;&#125;&#125;') && pv.text.includes('contact.email') && !/\{\{|\}\}/.test(pv.text) && !pv.html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}'), pv.text.match(/.{0,20}contact\.email.{0,20}/)?.[0]);
   ok('photo: public JPG, absolute https, alt text', /<img src="https:\/\/joleneprins\.com\/[^"]+\.jpg" width="536" alt="[^"]+"/.test(pv.html));
   ok('preview: inert, labelled unsubscribe; no live placeholder', pv.html.includes('this link works in the real issue') && !pv.html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}') && pv.html.includes('<strong>Preview</strong>'));
-  ok('sender identity and reason in the footer', pv.html.includes('You’re receiving this because you subscribed to Beyond Two Worlds') && pv.html.includes('test sender details'));
+  ok('sender identity and reason in the footer', pv.html.includes('You’re receiving this because you subscribed to Beyond Borders') && pv.html.includes('test sender details'));
   ok('plain text version mirrors the email', pv.text.includes(story.t.toUpperCase()) && pv.text.includes('Hello readers,'));
   r = await api(`/${id1}`, 'PUT', { version: v2, ...draft, includeImage: false });
   pv = (await api(`/${id1}/preview`)).json;

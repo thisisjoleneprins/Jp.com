@@ -14,7 +14,7 @@ const hrefs = (html) => Object.fromEntries([...html.matchAll(/<article[^>]*id="(
 const closing = (html) => html.match(/coach-closing[\s\S]*?<a class="btn" href="([^"]+)"/)?.[1];
 // Scheduler code = a Calendly URL or a script/iframe pointing at it (the stylesheet may mention class names only).
 const scheduler = (html) => /https?:\/\/[^"'\s)]*calendly/i.test(html) || /<(script|iframe|link)[^>]+calendly/i.test(html);
-const PAGES = ['/', '/my-story', '/blog', '/blog/eavesdropping', '/contact', '/media', '/search-index.json'];
+const PAGES = ['/', '/my-story', '/blog', '/blog/my-colleague-is-acting-strange', '/contact', '/media', '/search-index.json'];
 
 try {
   await h.seed();
@@ -61,7 +61,7 @@ try {
   for (const p of PAGES) { const r = await anon.req(p); ok(`${p} → 200, no scheduler`, r.status === 200 && !scheduler(r.text) && !r.text.includes('id="book"')); }
   ok('My Story keeps /contact#coaching', (await anon.req('/my-story')).text.includes('href="/contact#coaching"'));
   const search = await anon.req('/search-index.json');
-  ok('search index intact (29 stories)', search.json?.length === 29);
+  ok('search index intact (28 stories)', search.json?.length === 28);
 
   step('Studio: published content and private previews');
   const owner = h.client('owner'); await owner.signIn();

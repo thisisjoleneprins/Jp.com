@@ -1,0 +1,62 @@
+{
+  "id": "my-colleague-is-acting-strange",
+  "slug": "my-colleague-is-acting-strange",
+  "status": "published",
+  "order": 39,
+  "collection": "beyond-the-work",
+  "title": "My Colleague Is Acting Strange",
+  "excerpt": "Your colleague snaps at you when you say something that really isn't that strange. You get irritated because your boss does something you just can't wrap your head around.",
+  "author": "jolene-prins",
+  "mainImage": "story-my-colleague-is-acting-strange-main",
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Your colleague snaps at you when you say something that really isn't that strange. You get irritated because your boss does something you just can't wrap your head around. Your company culture is one where there's plenty of gossip and very little work. Enough to drive you up the wall!"
+    },
+    {
+      "type": "paragraph",
+      "text": "I led HR for years. Now I coach people and teams who are stuck in their work. I'm also training in professional communication and systemic work at Phoenix."
+    },
+    {
+      "type": "paragraph",
+      "text": "In HR, you often look only at the immediate trigger, at the group or only at the present: a reorganisation, a conversation or conflict, a decision. If someone reacts more strongly than you expected, you call it resistance. Or a lack of resilience. We're also fairly quick to say someone is heading for burnout. As HR, you then say: take some time off, it'll all work out. Sometimes people do look for help, but the core issue almost never gets addressed. And that core can lie forty years or more in the past."
+    },
+    {
+      "type": "quote",
+      "text": "\"You had to keep quiet\""
+    },
+    {
+      "type": "paragraph",
+      "text": "Because often, someone is reacting to something from long ago. A parent who left. A brother or sister who died young. A home where you had to keep your mouth shut. A group where you didn't belong. That experience shapes everything about how someone behaves now. It also shapes how we react to each other, because everyone reacts from their own hidden baggage."
+    },
+    {
+      "type": "paragraph",
+      "text": "At Phoenix, I'm learning to listen with a frame. A frame is a theme I place alongside a story. Each theme comes with a question."
+    },
+    {
+      "type": "paragraph",
+      "text": "Take the colleague who snaps. The frame here is shadow. People who react sharply often see something of themselves in the other person. The question is: what is it that touches you so deeply, and where do you recognise it in yourself?"
+    },
+    {
+      "type": "quote",
+      "text": "\"Gossip creates a sense of belonging\""
+    },
+    {
+      "type": "paragraph",
+      "text": "Take the culture where gossip is the main activity. There are many reasons for that. Things are unclear and people fill in the gaps themselves. They don't dare say something directly. They want to let off steam. Or knowing something makes you matter. The frame of loyalty reveals another reason. Gossiping means belonging. You pick a side together, often against someone who isn't there. Sometimes it's a way of staying loyal to a colleague who left, or to the way things used to be. The question then is: who or what are you being loyal to when you join in?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Do you work in HR or lead a team? Then you see the behaviour, but you don't always see what lies beneath it. Snapping, irritation and gossip are rarely the problem itself. They're a signal. Once you can truly listen to that signal, you can start to make a real difference."
+    },
+    {
+      "type": "paragraph",
+      "text": "It also shapes how we react to each other, because everyone has their own coastline, with hidden rocks beneath the surface that you don't see until you run aground on them."
+    }
+  ],
+  "source": {
+    "path": "Website pages/Website pages/04. Blog Article/Blogs In Practice/04. My colleque is acting weird/ENG_04. My Colleague Is Acting Strange .pages",
+    "language": "en",
+    "sourceTitle": "My Colleague Is Acting Strange"
+  }
+}

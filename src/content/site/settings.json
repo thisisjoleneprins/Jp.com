@@ -10,12 +10,12 @@
   ],
   "footer": {
     "headline": "Let’s connect",
-    "newsletterHeading": "New stories, straight to your inbox.",
+    "newsletterHeading": "Food for thought, and maybe a next step. Straight to your inbox.",
     "newsletterEnabled": false,
     "copyrightName": "Jolene Prins"
   },
   "collections": [
-    { "key": "beyond-two-worlds", "label": "Beyond Two Worlds" },
-    { "key": "beyond-the-work", "label": "Beyond the Work" }
+    { "key": "beyond-two-worlds", "label": "Beyond Borders" },
+    { "key": "beyond-the-work", "label": "In Practice" }
   ]
 }

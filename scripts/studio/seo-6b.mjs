@@ -19,7 +19,7 @@ const title = (html) => html.match(/<title>([^<]*)<\/title>/)?.[1];
 const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
 async function closedEverywhere(label) {
-  const pages = await Promise.all([...PUBLIC, '/blog/eavesdropping'].map((p) => anon.req(p)));
+  const pages = await Promise.all([...PUBLIC, '/blog/my-colleague-is-acting-strange'].map((p) => anon.req(p)));
   ok(`${label}: every public page and an article is noindex`, pages.every((r) => r.status === 200 && noindex(r.text)), pages.map((r) => r.status).join(','));
   const robots = await anon.req('/robots.txt');
   ok(`${label}: robots.txt disallows everything, no sitemap line`, robots.status === 200 && /^Disallow: \/$/m.test(robots.text) && !/Sitemap:/.test(robots.text), robots.text.trim().replace(/\n/g, ' | '));
@@ -91,7 +91,7 @@ try {
   ok('owner page preview: noindex', pagePv.status === 200 && (noindex(pagePv.text) || /noindex/.test(pagePv.headers.get('x-robots-tag') ?? '')), `${pagePv.status}`);
 
   step('sitemap follows publish / unpublish');
-  const id = 'eavesdropping';
+  const id = 'my-colleague-is-acting-strange';
   let r = await owner.req(`/api/studio/stories/${id}/unpublish`, { method: 'POST', json: {} });
   ok('unpublish a story', r.status === 200);
   urls = locs((await anon.req('/sitemap.xml')).text);

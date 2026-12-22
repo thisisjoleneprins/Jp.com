@@ -71,16 +71,22 @@ try {
     const a = await snap();
     const second = await push(db);
     const b = await snap();
-    ok('first seed imports every document', first.docs.length === 245, `${first.docs.length} documents`);
+    ok('first seed imports every document', first.docs.length === 250, `${first.docs.length} documents`);
     ok('second seed run changes nothing', second.changed === 0 && JSON.stringify(a) === JSON.stringify(b), `${second.changed} changed`);
-    ok('29 stories published, drafts private', a.slugs.length === 29 && a.drafts.join() === 'media_entry:alfrik-2025,media_entry:india-insight-festival', a.drafts.join(', '));
+    const expectedDrafts = [
+      'media_entry:alfrik-2025', 'media_entry:india-insight-festival', 'story:eavesdropping',
+      'story:the-hazing-ritual', 'story:the-heart-of-valentines-day',
+    ];
+    ok('28 stories published, retired stories and media drafts private', a.slugs.length === 28 && a.drafts.join() === expectedDrafts.join(), a.drafts.join(', '));
     return a;
   });
 
   step('2 · public site before any edit');
   await start();
   const idx = await anon.req('/search-index.json');
-  ok('search index lists the 29 published stories', idx.json?.length === 29);
+  ok('search index lists the 28 published stories', idx.json?.length === 28);
+  const practice = idx.json?.filter((story) => story.collection === 'beyond-the-work');
+  ok('In Practice contains the two replacement articles', practice?.map((story) => story.slug).join() === 'my-colleague-is-acting-strange,being-betrayed');
   let bad = [];
   for (const slug of baseline.slugs) { const r = await anon.req(`/blog/${slug}`); if (r.status !== 200) bad.push(`${slug}:${r.status}`); }
   ok('every published story URL answers 200', bad.length === 0, bad.join(' '));

@@ -9077,5 +9077,172 @@
       ]
     },
     "alt": "A Dutch windmill beside a canal"
+  },
+  {
+    "id": "coaching-hero-speaker",
+    "kind": "image",
+    "src": "/media/coaching-hero-speaker-1200.c440b8de.jpg",
+    "width": 1772,
+    "height": 1004,
+    "color": "#8e8484",
+    "sources": {
+      "avif": [
+        [
+          480,
+          "/media/coaching-hero-speaker-480.49f5302f.avif"
+        ],
+        [
+          800,
+          "/media/coaching-hero-speaker-800.0a36177b.avif"
+        ],
+        [
+          1200,
+          "/media/coaching-hero-speaker-1200.a202ea92.avif"
+        ],
+        [
+          1600,
+          "/media/coaching-hero-speaker-1600.797942e0.avif"
+        ],
+        [
+          1772,
+          "/media/coaching-hero-speaker-1772.4ee02f14.avif"
+        ]
+      ],
+      "webp": [
+        [
+          480,
+          "/media/coaching-hero-speaker-480.0f4add31.webp"
+        ],
+        [
+          800,
+          "/media/coaching-hero-speaker-800.6d41057e.webp"
+        ],
+        [
+          1200,
+          "/media/coaching-hero-speaker-1200.5310de3b.webp"
+        ],
+        [
+          1600,
+          "/media/coaching-hero-speaker-1600.f1aa2f51.webp"
+        ],
+        [
+          1772,
+          "/media/coaching-hero-speaker-1772.acca2d10.webp"
+        ]
+      ],
+      "jpg": [
+        [
+          1200,
+          "/media/coaching-hero-speaker-1200.c440b8de.jpg"
+        ]
+      ]
+    },
+    "alt": "Jolene Prins holding a microphone and speaking on stage."
+  },
+  {
+    "id": "story-my-colleague-is-acting-strange-main",
+    "kind": "image",
+    "src": "/media/story-my-colleague-is-acting-strange-main-1200.08025a75.jpg",
+    "width": 1600,
+    "height": 1067,
+    "color": "#d0d2ce",
+    "sources": {
+      "avif": [
+        [
+          480,
+          "/media/story-my-colleague-is-acting-strange-main-480.e9112a8e.avif"
+        ],
+        [
+          800,
+          "/media/story-my-colleague-is-acting-strange-main-800.e1a84b60.avif"
+        ],
+        [
+          1200,
+          "/media/story-my-colleague-is-acting-strange-main-1200.fdb8bde0.avif"
+        ],
+        [
+          1600,
+          "/media/story-my-colleague-is-acting-strange-main-1600.af8c29d1.avif"
+        ]
+      ],
+      "webp": [
+        [
+          480,
+          "/media/story-my-colleague-is-acting-strange-main-480.6b5881c6.webp"
+        ],
+        [
+          800,
+          "/media/story-my-colleague-is-acting-strange-main-800.b54046f1.webp"
+        ],
+        [
+          1200,
+          "/media/story-my-colleague-is-acting-strange-main-1200.eb3af5d4.webp"
+        ],
+        [
+          1600,
+          "/media/story-my-colleague-is-acting-strange-main-1600.bdb45d45.webp"
+        ]
+      ],
+      "jpg": [
+        [
+          1200,
+          "/media/story-my-colleague-is-acting-strange-main-1200.08025a75.jpg"
+        ]
+      ]
+    },
+    "alt": "Jolene Prins standing in a grey suit beside a sunlit wall"
+  },
+  {
+    "id": "story-being-betrayed-main",
+    "kind": "image",
+    "src": "/media/story-being-betrayed-main-1200.43e62e4b.jpg",
+    "width": 1600,
+    "height": 1067,
+    "color": "#2f2a26",
+    "sources": {
+      "avif": [
+        [
+          480,
+          "/media/story-being-betrayed-main-480.b5d95e68.avif"
+        ],
+        [
+          800,
+          "/media/story-being-betrayed-main-800.5f310fe8.avif"
+        ],
+        [
+          1200,
+          "/media/story-being-betrayed-main-1200.8ab3a80f.avif"
+        ],
+        [
+          1600,
+          "/media/story-being-betrayed-main-1600.b2202618.avif"
+        ]
+      ],
+      "webp": [
+        [
+          480,
+          "/media/story-being-betrayed-main-480.e74e8b90.webp"
+        ],
+        [
+          800,
+          "/media/story-being-betrayed-main-800.787b5269.webp"
+        ],
+        [
+          1200,
+          "/media/story-being-betrayed-main-1200.f6c00638.webp"
+        ],
+        [
+          1600,
+          "/media/story-being-betrayed-main-1600.d28fe075.webp"
+        ]
+      ],
+      "jpg": [
+        [
+          1200,
+          "/media/story-being-betrayed-main-1200.43e62e4b.jpg"
+        ]
+      ]
+    },
+    "alt": "Jolene Prins seated among the audience at an event"
   }
 ]

@@ -20,9 +20,9 @@ const order = (html) => [...html.matchAll(/data-pair="([a-z0-9-]+)"/g)].map((m) 
 try {
   step('1 · baseline');
   const seeded = await h.seed();
-  ok('seed', seeded.docs.length === 245);
+  ok('seed', seeded.docs.length === 250);
   await h.start();
-  for (const p of ['/', '/my-story', '/blog', '/coaching', '/contact', '/media', '/blog/eavesdropping', '/search-index.json']) ok(`public ${p} → 200`, (await page(p)).status === 200);
+  for (const p of ['/', '/my-story', '/blog', '/coaching', '/contact', '/media', '/blog/my-colleague-is-acting-strange', '/search-index.json']) ok(`public ${p} → 200`, (await page(p)).status === 200);
   ok('unknown page → 404', (await page('/nope')).status === 404);
   const coachJson = JSON.parse(readFileSync('src/content/pages/coaching.json', 'utf8'));
   const contactJson = JSON.parse(readFileSync('src/content/pages/contact.json', 'utf8'));
@@ -177,7 +177,7 @@ try {
   const ae = structuredClone(au.draft); ae.bio[0] = `Bio ${tag}.`;
   r = await owner.req('/api/studio/docs/author/jolene-prins', { method: 'PUT', json: { version: au.version, data: ae } }); au = r.json.doc;
   r = await owner.req('/api/studio/docs/author/jolene-prins/publish', { method: 'POST', json: { version: au.version } });
-  ok('author bio updated on articles', r.status === 200 && (await page('/blog/eavesdropping')).text.includes(`Bio ${tag}.`));
+  ok('author bio updated on articles', r.status === 200 && (await page('/blog/my-colleague-is-acting-strange')).text.includes(`Bio ${tag}.`));
 
   step('10 · stale saves, invalid input, media rules');
   let ct = (await owner.req('/api/studio/docs/page/contact')).json.doc;

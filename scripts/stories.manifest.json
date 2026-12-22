@@ -498,6 +498,40 @@
       },
       "notes": "Two crop variants exist (‘… for website’ and ‘2 … image’); the unnumbered pair is used. Loose candidate photos in the folder have no selection; none used inline.",
       "subtitleFromSecond": true
+    },
+    {
+      "id": "my-colleague-is-acting-strange",
+      "order": 39,
+      "collection": "beyond-the-work",
+      "series": "In Practice 04",
+      "folder": "Blogs In Practice/04. My colleque is acting weird",
+      "source": "ENG_04. My Colleague Is Acting Strange .pages",
+      "titleFromFirst": true,
+      "subtitleFromSecond": false,
+      "roles": {
+        "\"You had to keep quiet\"": "quote",
+        "\"Gossip creates a sense of belonging\"": "quote"
+      },
+      "images": {
+        "main": "Image to be resized by Varsha, she knows what that means.jpg"
+      }
+    },
+    {
+      "id": "being-betrayed",
+      "order": 40,
+      "collection": "beyond-the-work",
+      "series": "In Practice 05",
+      "folder": "Blogs In Practice/05. Betrayel",
+      "source": "ENG_Being Betrayed.pages",
+      "titleFromFirst": true,
+      "subtitleFromSecond": false,
+      "roles": {
+        "\"The future she had pictured was gone in an instant\"": "quote",
+        "\"What came before isn't written in it\"": "quote"
+      },
+      "images": {
+        "main": "Image to be resized by Varsha (she knows what that means).jpg"
+      }
     }
   ],
   "held": [
